@@ -12,8 +12,8 @@ The application is designed for low-memory Android devices and uses GitHub Actio
 | Area | Status |
 |---|---|
 | Locked architecture specification | Committed |
-| Android project scaffold | In progress |
-| GitHub Actions build | Pending first run |
+| Android project scaffold | Committed · build unverified |
+| GitHub Actions build | Workflow committed · no run observed yet |
 | SIWC Android authorization | Blocked at documented callback-contract verification |
 | Local llama.cpp runtime | Planned |
 | Persistent autonomous job engine | Planned |
