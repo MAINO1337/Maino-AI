@@ -9,6 +9,14 @@ Last inspected: 2026-12-30
 - Visibility: public
 - Latest verified commit before this status file: 5122466a47ffb1641f8736bf286f57f6b1b73b81
 
+## Current architecture decision
+
+- [x] Hybrid multi-provider AI approved and written into `docs/IMPLEMENTATION_SPEC.md`.
+- [x] ChatGPT SIWC reclassified as optional, not the mandatory primary provider.
+- [x] Provider selection now requires transparent model identity, user-controlled routing and lawful content-policy awareness.
+- [ ] Remote provider adapters and candidate model benchmarking not yet implemented.
+- [ ] Local GGUF inference remains planned and unverified.
+
 ## Completed in repository
 
 - [x] Locked implementation specification committed at docs/IMPLEMENTATION_SPEC.md.
@@ -40,7 +48,9 @@ No unofficial callback substitution or session scraping will be used. SIWC remai
 
 1. Enable/verify GitHub Actions and obtain the first successful CI run.
 2. Fix any build or dependency failures found by CI.
-3. Implement Room-backed task persistence and serialized execution.
-4. Implement the llama.cpp Android NDK/JNI layer and benchmark a small GGUF model.
-5. Resolve the official SIWC Android registration/callback contract, then implement OAuth, secure token storage, permission checks, model discovery and streaming.
-6. Integrate provider routing and verify offline fallback without network access.
+3. Implement provider interfaces, user-controlled priority settings and visible provider/model attribution.
+4. Implement Room-backed task persistence and serialized execution.
+5. Implement the llama.cpp Android NDK/JNI layer and benchmark a small GGUF model.
+6. Evaluate lawful remote provider options and their actual content policies, privacy, cost and model quality; implement only documented, authorized APIs.
+7. Resolve the official SIWC Android registration/callback contract if SIWC is selected, then implement OAuth, secure token storage, permission checks, model discovery and streaming.
+8. Verify provider switching and offline fallback without losing task state or mislabeling model output.
