@@ -1,0 +1,25 @@
+# Gradle
+.gradle/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Android
+local.properties
+*.iml
+.idea/
+.DS_Store
+.externalNativeBuild/
+.cxx/
+captures/
+
+# Secrets and signing
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*
+
+# Model files and downloaded weights
+*.gguf
+*.gguf.part
+models/
