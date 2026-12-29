@@ -1,9 +1,12 @@
 # Maino AI
 
-Native Android AI assistant for the HONOR X5b, built around two clearly separated inference paths:
+Native Android AI assistant for the HONOR X5b, built around a **hybrid, swappable model architecture**:
 
-- **Cloud:** Official Sign in with ChatGPT (SIWC), when the account and integration are eligible.
+- **Remote:** Select the strongest suitable authorized model/provider based on task quality, content permissions, privacy, cost and availability.
+- **Optional:** Official Sign in with ChatGPT (SIWC), when the account and integration are eligible; it is not the exclusive provider.
 - **Offline:** Local quantized GGUF inference using llama.cpp.
+
+Maino AI aims for broad lawful subject coverage and fewer unnecessary refusals, while respecting applicable law and each provider's published terms. It does not claim literal unrestricted operation. Every response must identify its provider/model, and provider switching must be visible and user-controlled.
 
 The application is designed for low-memory Android devices and uses GitHub Actions for repeatable builds and APK artifacts.
 
@@ -21,7 +24,7 @@ The application is designed for low-memory Android devices and uses GitHub Actio
 ## Repository layout
 
 - `app/` — Android application
-- `docs/IMPLEMENTATION_SPEC.md` — locked requirements
+- `docs/IMPLEMENTATION_SPEC.md` — locked hybrid architecture and requirements
 - `docs/SIWC_ANDROID_COMPATIBILITY.md` — official OAuth compatibility gate
 - `.github/workflows/` — CI and APK artifacts
 
