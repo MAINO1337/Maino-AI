@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  unit-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -38,16 +38,7 @@ jobs:
         with:
           gradle-version: "8.13"
 
+      # APK packaging and publication are intentionally reserved for the
+      # release workflow after product, runtime, security and device gates pass.
       - name: Run unit tests
         run: gradle testDebugUnitTest
-
-      - name: Assemble debug APK
-        run: gradle assembleDebug
-
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: maino-ai-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 14
