@@ -15,7 +15,7 @@ Maino AI targets broad lawful subject coverage while respecting applicable law a
 | Architecture specification | Committed |
 | Native Android scaffold | Implemented |
 | Provider selection policy | Implemented · unit tested |
-| Development CI | GitHub Actions unit-test workflow verified on main |
+| Development CI | GitHub Actions Wrapper-based unit-test workflow |
 | Remote provider adapters | Not implemented |
 | SIWC Android authorization | Blocked pending verified native callback contract |
 | Local llama.cpp / GGUF runtime | Not implemented |
@@ -24,7 +24,15 @@ Maino AI targets broad lawful subject coverage while respecting applicable law a
 
 ## Build and verification
 
-The repository uses JDK 17 and Android Gradle tooling. GitHub Actions runs the development unit-test task. APK packaging and artifact publication are deliberately deferred until the application reaches release readiness and passes the required runtime, security, recovery and device-validation gates.
+The repository uses JDK 17 and the committed Gradle Wrapper pinned to Gradle 8.13. The Wrapper verifies the official Gradle distribution SHA-256 before use.
+
+Run unit tests with:
+
+```sh
+./gradlew --no-daemon testDebugUnitTest
+```
+
+GitHub Actions uses the same Wrapper-based command. APK packaging and artifact publication are deliberately deferred until the application reaches release readiness and passes the required runtime, security, recovery and device-validation gates.
 
 The target phone is the HONOR GFY-LX2 running Android 14. CI success does not establish physical-device compatibility.
 
