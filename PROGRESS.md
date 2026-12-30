@@ -6,15 +6,17 @@ Last updated: 2026-12-30 (SAST, UTC+2)
 
 - Repository: https://github.com/MAINO1337/Maino-AI
 - Primary branch: `main`
-- Latest verified main SHA: `a41c12233c35ee29cf036d1fbd304a8db1aeb948`.
+- Latest verified main SHA: `2dc0f7f70615490ec54951125dc4b391b8a8c71f`.
 - Latest verified product/source SHA: `adcccbd4cdfc0149b84beb984be62b403de7ab1f` (the latest merged batches after this source checkpoint changed build infrastructure and documentation only).
-- Latest merged batch: PR #3, **checksum-verified Gradle 8.13 Wrapper**, squash merge `a41c12233c35ee29cf036d1fbd304a8db1aeb948`.
+- Latest merged batch: PR #4, **Gradle version catalog**, squash merge `2dc0f7f70615490ec54951125dc4b391b8a8c71f`.
 - Product score: **SCORE NOT ESTABLISHED**. No evidence-based scoring rubric has been committed; no percentages are claimed.
 
 ## Latest verification evidence
 
 | Run | Branch / SHA | Workflow result | Executed job evidence |
 |---|---|---|---|
+| 52720964360 | main / `2dc0f7f70615490ec54951125dc4b391b8a8c71f` | **SUCCESS** | JDK 17, Android SDK, Wrapper JAR checksum verification and `./gradlew --no-daemon testDebugUnitTest`; all job steps completed |
+| 52720783622 | PR #4 / `c4ebc826cb3f84c10a76fbe07e2d94eec147a181` | **SUCCESS** | Exact-head Wrapper checksum verification and `./gradlew --no-daemon testDebugUnitTest`; all job steps completed |
 | 52720239177 | main / `a41c12233c35ee29cf036d1fbd304a8db1aeb948` | **SUCCESS** | JDK 17, Android SDK, Gradle setup, official Wrapper JAR checksum verification and `./gradlew --no-daemon testDebugUnitTest`; all job steps completed |
 | 52720085350 | PR #3 / `86bfe0669afe57a4dc2fad6f410a421d1a25a697` | **SUCCESS** | Exact-head Wrapper checksum verification and `./gradlew --no-daemon testDebugUnitTest`; all job steps completed |
 | 52717576636 | main / `4dfa00a489714d2ac4e2e51da4d2fe83c3e79064` | **SUCCESS** | JDK 17, Android SDK, Gradle setup and `gradle testDebugUnitTest` |
@@ -34,7 +36,7 @@ Archived job-log retrieval returned HTTP 404 for the inspected historical failed
   - Artifact ID: `18226980590`
   - SHA-256: `f2793325ccd874199a3723eba2a196a837831260a5145b3ce29e0f727346fedc`
   - This is a historical debug artifact, **not a release**.
-- Post-merge runs `52717369690` and `52720239177` published **zero artifacts**.
+- Post-merge runs `52717369690`, `52720239177` and `52720964360` published **zero artifacts**.
 - APK assembly and publication remain deferred until release readiness. No release workflow, signed APK or physical-device validation is claimed.
 
 ## Implementation status
@@ -88,10 +90,24 @@ Archived job-log retrieval returned HTTP 404 for the inspected historical failed
 - APK artifact count in post-merge run: 0.
 - No product feature points awarded; this batch is build infrastructure only.
 
+## Completed batch — Gradle version catalog
+
+- Base SHA: `0fdf04c150e6c6664d7318b84e1c1a47b13ed6b2`.
+- PR #4: merged after exact-head CI passed.
+- PR head SHA: `c4ebc826cb3f84c10a76fbe07e2d94eec147a181`.
+- Merge SHA: `2dc0f7f70615490ec54951125dc4b391b8a8c71f`.
+- Files changed: `gradle/libs.versions.toml`, `build.gradle.kts`, `app/build.gradle.kts`, `README.md`.
+- Centralized existing plugin and dependency versions in the Gradle version catalog; migrated root and app build scripts to aliases.
+- All existing dependency/plugin versions and Android build settings were preserved.
+- PR-head CI: run `52720783622`, SUCCESS; Wrapper checksum and unit tests passed.
+- Post-merge main CI: run `52720964360`, SUCCESS; Wrapper checksum and unit tests passed.
+- APK artifact count in post-merge run: 0.
+- No product feature points awarded; this batch is build configuration only.
+
 ## Active / queued / failed work
 
-- Latest refresh: no active or queued Actions runs after run `52720239177` completed.
-- Open PRs: none after PR #3 merge.
+- Latest refresh: no active or queued Actions runs after run `52720964360` completed.
+- Open PRs: none after PR #4 merge.
 - Outstanding failed jobs on current main: none observed.
 - Historical failures remain documented as superseded, not erased.
 
@@ -99,7 +115,9 @@ Archived job-log retrieval returned HTTP 404 for the inspected historical failed
 
 - Freshly executed in run `52720085350`: `./gradlew --no-daemon testDebugUnitTest` — PASS.
 - Freshly executed in run `52720239177`: `./gradlew --no-daemon testDebugUnitTest` — PASS.
-- Wrapper JAR checksum step passed in both runs.
+- Freshly executed in run `52720783622`: `./gradlew --no-daemon testDebugUnitTest` — PASS.
+- Freshly executed in run `52720964360`: `./gradlew --no-daemon testDebugUnitTest` — PASS.
+- Wrapper JAR checksum step passed in all four runs.
 - CACHED PASS results: none claimed.
 - Independent test shards: not configured.
 - Failed shards in the latest batch: none.
@@ -107,9 +125,8 @@ Archived job-log retrieval returned HTTP 404 for the inspected historical failed
 
 ## Next priorities
 
-1. Introduce a Gradle version catalog and migrate existing plugin/dependency declarations without changing versions or behaviour.
-2. Add compatible Detekt and ktlint checks, with isolated CI jobs and actual findings fixed rather than suppressed.
-3. Correct stale device/build-status copy in the Compose UI and architecture documentation; current scaffold contains inconsistent target-device and CI claims.
-4. Implement real provider interfaces/adapters, transparent attribution and fallback tests.
-5. Implement Room-backed durable task execution and recovery.
-6. Integrate llama.cpp and benchmark real GGUF inference on the HONOR GFY-LX2.
+1. Add compatible Detekt and ktlint checks, with isolated CI jobs and actual findings fixed rather than suppressed.
+2. Correct stale device/build-status copy in the Compose UI and architecture documentation; current scaffold contains inconsistent target-device and CI claims.
+3. Implement real provider interfaces/adapters, transparent attribution and fallback tests.
+4. Implement Room-backed durable task execution and recovery.
+5. Integrate llama.cpp and benchmark real GGUF inference on the HONOR GFY-LX2.
