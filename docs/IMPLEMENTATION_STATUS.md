@@ -2,55 +2,57 @@
 
 Last inspected: 2026-12-30
 
-## Repository
+## Repository and verification
 
 - Repository: https://github.com/MAINO1337/Maino-AI
-- Default branch: main
-- Visibility: public
-- Latest verified commit before this status file: 5122466a47ffb1641f8736bf286f57f6b1b73b81
+- Default branch: `main`
+- Last verified main SHA: `3f272010285e8a98fa04b294933217b6c1819c41`
+- Main CI run `52715897023`: **SUCCESS** on that exact SHA.
+- Verified steps: JDK 17 setup, Android SDK setup, Gradle setup, `testDebugUnitTest`, `assembleDebug`, and debug artifact upload.
+- Historical failures on SHAs `1bef79b62bb36e9e2bdcd359f6e541dcaf19324a` and `bbc3b1b226a381d750f06a6c4349fc338139919f` were superseded by successful run `52712767920` and merged main run `52715897023`.
+- The GitHub Actions job records expose step conclusions. Attempts to retrieve archived job logs returned HTTP 404; no log content is claimed.
+- The development workflow is being changed to stop producing APKs until the application reaches release readiness. See `PROGRESS.md` for batch and run history.
 
-## Current architecture decision
+## Architecture decisions
 
-- [x] Hybrid multi-provider AI approved and written into `docs/IMPLEMENTATION_SPEC.md`.
-- [x] ChatGPT SIWC reclassified as optional, not the mandatory primary provider.
-- [x] Provider selection now requires transparent model identity, user-controlled routing and lawful content-policy awareness.
-- [ ] Remote provider adapters and candidate model benchmarking not yet implemented.
-- [ ] Local GGUF inference remains planned and unverified.
+- [x] Hybrid multi-provider architecture specified.
+- [x] ChatGPT SIWC is optional, not the mandatory primary provider.
+- [x] Provider selection policy requires explicit plan-usage permission and local fallback.
+- [ ] Remote provider adapters, streaming and user-configurable priorities.
+- [ ] Local GGUF inference using llama.cpp.
+- [ ] Persistent Room-backed task queue and recovery.
+- [ ] Autonomous agent execution and in-app GitHub/MCP integrations.
 
-## Completed in repository
+## Implemented and tested
 
-- [x] Locked implementation specification committed at docs/IMPLEMENTATION_SPEC.md.
-- [x] SIWC Android compatibility findings documented at docs/SIWC_ANDROID_COMPATIBILITY.md.
-- [x] Native Android Gradle project scaffold created.
-- [x] Jetpack Compose application entry screen created with honest subsystem states.
-- [x] GitHub Actions Android CI workflow added.
-- [x] Provider selection policy implemented.
-- [x] Unit tests added for cloud permission checks, local fallback, local-only mode and unavailable state.
-- [x] Android/API 36 target configured.
-- [x] Git ignore rules added for generated builds, local secrets and model weights.
+- [x] Native Android Gradle project scaffold.
+- [x] Jetpack Compose entry screen with explicit subsystem status.
+- [x] Pure provider-selection policy.
+- [x] Four provider-selection unit tests, passing in main CI run `52715897023`.
+- [x] Android/API 36 target configuration.
+- [x] GitHub Actions development workflow.
 
-## Not yet verified
+## Not implemented or not verified
 
-- [ ] GitHub Actions build/test run. The GitHub integration returned no workflow runs for the inspected push commits. The workflow file exists, but a successful run has not been observed.
-- [ ] Android APK installation or runtime testing on the HONOR X5b.
-- [ ] SIWC OAuth authorization and ChatGPT plan inference.
-- [ ] llama.cpp native library build and GGUF inference.
-- [ ] Persistent Room-backed job queue and recovery.
-- [ ] GitHub repository automation inside the app.
+- Remote provider adapters and real model inference: **NOT IMPLEMENTED**.
+- SIWC OAuth authorization and plan usage: **BLOCKED** pending verified official Android callback compatibility.
+- llama.cpp native build and GGUF inference: **NOT IMPLEMENTED**.
+- Room persistence, WorkManager scheduling and process-death recovery: **NOT IMPLEMENTED**.
+- Agent planner, tool registry, sandboxed execution and GitHub operations inside the app: **NOT IMPLEMENTED**.
+- Instrumentation/emulator testing: **NOT VERIFIED**.
+- HONOR GFY-LX2 Android 14 physical-device validation: **NOT TESTED**.
+- Release signing and release APK: **NOT IMPLEMENTED**.
 
-## SIWC blocker
+## SIWC compatibility blocker
 
-OpenAI's native mobile guide documents HTTPS Android App Link callbacks with a registered public OAuth client. The open-source ChatGPT plan-usage guide documents dynamic registration and a 127.0.0.1 loopback callback. The reviewed docs do not explicitly demonstrate the combined open-source plan-usage flow using Android App Links. See docs/SIWC_ANDROID_COMPATIBILITY.md.
-
-No unofficial callback substitution or session scraping will be used. SIWC remains disabled until the supported mobile plan-usage contract is established.
+OpenAI's native mobile guide documents HTTPS Android App Link callbacks with a registered public OAuth client. The reviewed open-source ChatGPT plan-usage example uses a loopback callback. The combined supported Android-native callback contract has not been established. No unofficial callback substitution, session scraping or guessed authentication flow will be implemented. SIWC remains optional and disabled until the official compatibility gate is satisfied.
 
 ## Next engineering sequence
 
-1. Enable/verify GitHub Actions and obtain the first successful CI run.
-2. Fix any build or dependency failures found by CI.
-3. Implement provider interfaces, user-controlled priority settings and visible provider/model attribution.
-4. Implement Room-backed task persistence and serialized execution.
-5. Implement the llama.cpp Android NDK/JNI layer and benchmark a small GGUF model.
-6. Evaluate lawful remote provider options and their actual content policies, privacy, cost and model quality; implement only documented, authorized APIs.
-7. Resolve the official SIWC Android registration/callback contract if SIWC is selected, then implement OAuth, secure token storage, permission checks, model discovery and streaming.
-8. Verify provider switching and offline fallback without losing task state or mislabeling model output.
+1. Complete verification and merge the development CI packaging deferral.
+2. Add a Gradle Wrapper and version catalog with verified compatible versions.
+3. Implement provider interfaces, settings and attribution with executable tests.
+4. Implement durable Room-backed task execution and recovery.
+5. Integrate llama.cpp and benchmark actual GGUF inference on the target hardware.
+6. Evaluate and implement documented, authorized remote provider APIs.
+7. Add instrumentation, emulator and physical-device validation.
