@@ -1,36 +1,32 @@
 # Maino AI
 
-Native Android AI assistant for the HONOR X5b, built around a **hybrid, swappable model architecture**:
+Native Android AI assistant for the HONOR GFY-LX2, built around a **hybrid, swappable model architecture**:
 
-- **Remote:** Select the strongest suitable authorized model/provider based on task quality, content permissions, privacy, cost and availability.
-- **Optional:** Official Sign in with ChatGPT (SIWC), when the account and integration are eligible; it is not the exclusive provider.
+- **Remote:** Select suitable authorized models/providers based on task quality, content permissions, privacy, cost and availability.
+- **Optional:** Official Sign in with ChatGPT (SIWC), only when the account and integration are eligible; it is not the exclusive provider.
 - **Offline:** Local quantized GGUF inference using llama.cpp.
 
-Maino AI aims for broad lawful subject coverage and fewer unnecessary refusals, while respecting applicable law and each provider's published terms. It does not claim literal unrestricted operation. Every response must identify its provider/model, and provider switching must be visible and user-controlled.
-
-The application is designed for low-memory Android devices and uses GitHub Actions for repeatable builds and APK artifacts.
+Maino AI targets broad lawful subject coverage while respecting applicable law and provider terms. It does not claim unrestricted operation. Provider/model attribution and user-controlled provider selection are required.
 
 ## Current implementation status
 
 | Area | Status |
 |---|---|
-| Locked architecture specification | Committed |
-| Android project scaffold | Committed · build unverified |
-| GitHub Actions build | Workflow committed · no run observed yet |
-| SIWC Android authorization | Blocked at documented callback-contract verification |
-| Local llama.cpp runtime | Planned |
-| Persistent autonomous job engine | Planned |
+| Architecture specification | Committed |
+| Native Android scaffold | Implemented |
+| Provider selection policy | Implemented · unit tested |
+| Development CI | GitHub Actions unit-test workflow verified on main |
+| Remote provider adapters | Not implemented |
+| SIWC Android authorization | Blocked pending verified native callback contract |
+| Local llama.cpp / GGUF runtime | Not implemented |
+| Persistent task execution | Not implemented |
+| Android instrumentation and device validation | Not implemented |
 
-## Repository layout
+## Build and verification
 
-- `app/` — Android application
-- `docs/IMPLEMENTATION_SPEC.md` — locked hybrid architecture and requirements
-- `docs/SIWC_ANDROID_COMPATIBILITY.md` — official OAuth compatibility gate
-- `.github/workflows/` — CI and APK artifacts
+The repository uses JDK 17 and Android Gradle tooling. GitHub Actions runs the development unit-test task. APK packaging and artifact publication are deliberately deferred until the application reaches release readiness and passes the required runtime, security, recovery and device-validation gates.
 
-## Build
-
-The project uses Gradle and JDK 17. CI builds the debug APK on GitHub-hosted runners; no Android Studio installation is required on the target phone.
+The target phone is the HONOR GFY-LX2 running Android 14. CI success does not establish physical-device compatibility.
 
 ## Security
 
