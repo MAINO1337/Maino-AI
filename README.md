@@ -26,6 +26,12 @@ Maino AI targets broad lawful subject coverage while respecting applicable law a
 
 The repository uses JDK 17, a Gradle version catalog, and the committed Gradle Wrapper pinned to Gradle 8.13. The Wrapper verifies the official Gradle distribution SHA-256 before use.
 
+Run Kotlin formatting checks and unit tests with:
+
+```sh
+./gradlew --no-daemon ktlintCheck
+```
+
 Run unit tests with:
 
 ```sh
