@@ -1,74 +1,83 @@
 # Maino AI — Verified Engineering Progress
 
-Last updated: 2026-12-31 11:50 SAST (UTC+2)
+Last updated: 2026-12-31 18:46 SAST (UTC+2; tool-verified)
 
 ## Repository checkpoint
 
 - Repository: https://github.com/MAINO1337/Maino-AI
 - Primary branch: `main`
-- Latest merged main SHA: `0e1d7d4698dad5844e09370803e1eac0a616e4d0` (PR #7 squash merge).
-- Latest fully verified PR-head SHA: `256b699504c17caa564a99d0ca2e5e4167ead609` (PR #7, CI run `52941808001`, SUCCESS).
-- Post-merge main CI: run `52942772998` on `0e1d7d4698dad5844e09370803e1eac0a616e4d0`, IN PROGRESS at this checkpoint. Do not call the latest main SHA fully verified until this run completes.
-- Latest merged batch: PR #7, expanded static/build gates, unit-test count enforcement, APK artifacts and progress records.
-- Product score: **18/100 (18%)**. Foundation/build 10/10; provider-selection policy 5/5; verification 3/3; all other categories 0.
+- Latest merged and fully verified main SHA: `d55e00f1b9bc26cc1eb3f0d43cf2fa283156bcb8`.
+- PR #10 squash merge: `d55e00f1b9bc26cc1eb3f0d43cf2fa283156bcb8`; source PR head `dc166ca78c468accfcc2aedf8478031de6211657).
+- PR #10 exact-head CI: run `52981146455`, SUCCESS.
+- Post-merge main CI: run `52981910056`, SUCCESS on the exact main SHA above.
+- No open pull requests at this checkpoint.
+- Product score: **18/100 (18%)**. Foundation/build 10/10; provider-selection policy 5/5; verification 3/3; remaining categories 0.
 
 ## Product score
 
 | Category | Earned | Evidence |
 |---|---:|---|
-| Foundation/build | 10/10 | Compose scaffold, checksum-verified Gradle Wrapper, version catalog and KtLint gate verified in CI |
-| Provider-selection policy | 5/5 | Pure routing policy and four unit tests |
-| Remote providers/streaming | 0/20 | No provider implementation merged into main; PR #8 transport is unverified and incomplete |
+| Foundation/build | 10/10 | Compose scaffold, checksum-verified Gradle Wrapper, version catalog and passing KtLint gate |
+| Provider-selection policy | 5/5 | Provider-selection policy plus four unit tests |
+| Remote providers/streaming | 0/20 | A standalone OpenAI-compatible non-streaming transport is implemented and tested, but provider routing integration, multiple complete adapters, streaming/SSE and persistent credential/configuration UX are not complete |
 | Persistence/durable queue | 0/15 | Not implemented |
 | Background recovery | 0/10 | Not implemented |
 | Local GGUF inference | 0/20 | Not implemented |
 | Autonomous agent | 0/12 | Not implemented |
 | GitHub/MCP integrations | 0/5 | Not implemented in the Android app |
-| Verification | 3/3 | Fresh Compose instrumentation on API 26/34/36; all nine tests passed |
+| Verification | 3/3 | Fresh instrumentation on API 26/34/36 and nonzero Compose UI test execution |
 | **Total** | **18/100** | **18%** |
 
-## Latest verification evidence
+No provider points are awarded for a partial transport implementation. This avoids counting a standalone HTTP component as a complete hybrid provider subsystem.
 
-| Run | Branch / SHA | Status | Evidence |
-|---|---|---|---|
-| `52942772998` | main / `0e1d7d4698dad5844e09370803e1eac0a616e4d0` | **IN PROGRESS** | Post-merge verification after PR #7; static/build, unit, APK and emulator jobs |
-| `52941808001` | PR #7 / `256b699504c17caa564a99d0ca2e5e4167ead609` | **SUCCESS** | All six jobs passed: static/build, unit, API 26/34/36 emulator and assemble-apk |
-| `52941771102` | PR #7 intermediate / `fe1bc08a83bc519ad92f5e1bccb3e34c926f978a` | **SUCCESS** | Static/build, unit, API 26/34/36 emulator and assemble-apk passed |
-| `52942519911` | PR #8 / `29c711191b217cdaabdbb3f7009f38ea994366d3` | **IN PROGRESS — FAILURES FOUND** | KtLint failed on test formatting; unit compilation failed on unresolved `okhttp` package reference. Emulator jobs were still running at checkpoint. |
-| `52941529053` | main / `53755807a1d6cf116d02a905aad6e20842f6f066` | **SUCCESS** | Post-PR #6 main run; static, unit and API 26/34/36 emulator jobs passed |
-| `52940410223` | PR #6 / `f31400e9ad5dfba69105cb39364419781f513732` | **SUCCESS** | API 26/34/36 each executed 3 tests; 9 passed, 0 failed, 0 skipped |
+## Latest exact-SHA verification
 
-### PR #7 exact-head test results
+### PR #10 head
 
-Run `52941808001`, SHA `256b699504c17caa564a99d0ca2e5e4167ead609`:
+- Run: `52981146455`
+- SHA: `dc166ca78c468accfcc2aedf8478031de6211657`
+- Conclusion: **SUCCESS**; all seven jobs passed.
+- Jobs: `static-analysis`, `unit-tests`, `integration-tests`, `emulator-instrumentation (API 26)`, `emulator-instrumentation (API 34)`, `emulator-instrumentation (API 36)`, `assemble-apk`.
+
+### Post-merge main
+
+- Run: `52981910056`
+- SHA: `d55e00f1b9bc26cc1eb3f0d43cf2fa283156bcb8`
+- Conclusion: **SUCCESS**; all seven jobs passed on the merged main SHA.
 
 | Level | Command / job | Executed | Passed | Failed | Skipped | Report / evidence |
 |---|---|---:|---:|---:|---:|---|
-| Static/build | `ktlintCheck lintDebug assembleDebug assembleRelease` | N/A | PASS | 0 | 0 | GitHub job `static-analysis` |
-| Unit debug | `testDebugUnitTest` | 4 | 4 | 0 | 0 | XML: `app/build/test-results/testDebugUnitTest`; task FROM-CACHE, allowed for unit tests |
-| Unit release | `testReleaseUnitTest` | 4 | 4 | 0 | 0 | XML: `app/build/test-results/testReleaseUnitTest`; freshly executed |
-| Integration | `testDebugUnitTest --tests "*IntegrationTest*"` | 0 | 0 | 0 | 0 | **NOT CONFIGURED / NOT RUN** in this batch |
+| Static/build | `ktlintCheck detekt lintDebug assembleDebug assembleRelease` | N/A | PASS | 0 | 0 | `static-analysis`; KtLint, Detekt, Android Lint and both APK variants completed |
+| Unit debug | `testDebugUnitTest` | 17 | 17 | 0 | 0 | XML: `app/build/test-results/testDebugUnitTest`; CI XML count check |
+| Unit release | `testReleaseUnitTest` | 17 | 17 | 0 | 0 | XML: `app/build/test-results/testReleaseUnitTest`; CI XML count check |
+| Integration | `testDebugUnitTest --tests "*IntegrationTest*"` | 13 | 13 | 0 | 0 | XML: `app/build/test-results/testDebugUnitTest`; freshly executed in dedicated job |
 | Instrumentation API 26 | `connectedDebugAndroidTest` | 3 | 3 | 0 | 0 | Fresh emulator XML; artifact `instrumentation-api-26` |
 | Instrumentation API 34 | `connectedDebugAndroidTest` | 3 | 3 | 0 | 0 | Fresh emulator XML; artifact `instrumentation-api-34` |
 | Instrumentation API 36 | `connectedDebugAndroidTest` | 3 | 3 | 0 | 0 | Fresh emulator XML; artifact `instrumentation-api-36` |
-| APK | `assembleDebug assembleRelease` | N/A | PASS | 0 | 0 | Artifact `maino-ai-apks`; package IDs checked; debug signature verified; release APK unsigned |
+| APK | `assembleDebug assembleRelease` | N/A | PASS | 0 | 0 | `assemble-apk`; application IDs checked, debug signature verified, release unsigned |
 
-Artifacts from run `52941808001`:
-- `instrumentation-api-26`: `18319598453`
-- `instrumentation-api-34`: `18320820599`
-- `instrumentation-api-36`: `18320138982`
-- `maino-ai-apks`: `18320556430`
+All unit counts above are from run `52981910056` on exact main SHA. No instrumentation or emulator results were reused from cache.
 
-The APK artifact contains a debug APK signed with the standard debug key and an unsigned release APK. This is CI packaging evidence only; it is not a production-signed release.
+### Main run artifacts (`52981910056`)
+
+- `maino-ai-apks`: `18337885065`
+- `integration-test-reports`: `18335244801`
+- `instrumentation-api-26`: `18337236677`
+- `instrumentation-api-34`: `18337710144`
+- `instrumentation-api-36`: `18336852396`
+
+The APK artifact contains a debug APK signed with the standard debug key and an unsigned release APK. This is CI packaging evidence only, not a production-signed release.
 
 ## Implementation status
 
 - Native Android / Jetpack Compose scaffold: **IMPLEMENTED**.
-- Provider-selection policy: **IMPLEMENTED + UNIT TESTED** (four tests).
-- Compose launch/status-card instrumentation: **IMPLEMENTED + CI-VERIFIED** (three test methods across three emulator API levels).
-- OpenAI-compatible provider transport: **IN PROGRESS on PR #8; NOT MERGED / NOT VERIFIED**. Current run found KtLint and Kotlin test-compilation failures.
+- Provider-selection policy: **IMPLEMENTED + UNIT TESTED** (four policy tests).
+- Compose launch/status-card instrumentation: **IMPLEMENTED + CI-VERIFIED** (three test methods freshly executed on each API 26/34/36 emulator).
+- OpenAI-compatible chat-completions transport: **IMPLEMENTED + CI-VERIFIED** as an isolated non-streaming OkHttp transport. Supports configurable endpoint/model/key, bearer authorization, HTTPS enforcement except loopback tests, redirects disabled, JSON serialization/deserialization, response validation, HTTP/network/timeout failure classification and idempotency-gated bounded retry.
+- Provider transport integration coverage: **TESTED + CI-VERIFIED** with 13 MockWebServer integration test methods, including success, 401/403, 429, 5xx, malformed JSON, timeout, connection failure, redirect protection, TLS endpoint validation and retry behavior.
 - Remote provider streaming/SSE: **NOT IMPLEMENTED**.
-- Provider credential storage and settings UI: **NOT IMPLEMENTED**.
+- Persistent Keystore-backed credential storage and provider settings UI: **NOT IMPLEMENTED**. Current adapter receives a request-scoped API key and does not persist it.
+- App-level provider routing/fallback wired to this transport: **NOT IMPLEMENTED**.
 - SIWC OAuth and plan-usage integration: **BLOCKED** pending verified official Android callback compatibility.
 - Room persistence and durable task queue: **NOT IMPLEMENTED**.
 - WorkManager execution/recovery: **NOT IMPLEMENTED**.
@@ -80,53 +89,53 @@ The APK artifact contains a debug APK signed with the standard debug key and an 
 
 ## CI and Gradle policy
 
-Merged main workflow now includes:
-- `static-analysis`: KtLint, Android Lint, debug and release assembly.
+Merged main workflow includes:
+- `static-analysis`: KtLint, Detekt, Android Lint, debug and release assembly.
 - `unit-tests`: debug and release unit tests with XML count enforcement; zero tests, failures or skips fail the job.
+- `integration-tests`: fresh MockWebServer integration tests with XML count enforcement and report artifact.
 - `emulator-instrumentation`: fresh API 26, 34 and 36 emulator runs; XML count enforcement; report/logcat artifacts.
 - `assemble-apk`: debug and unsigned release APK assembly, package ID checks, debug signature verification and artifact upload.
 - Workflow concurrency retains `cancel-in-progress: false`.
 
-Still missing:
-- `integration-tests` CI job with a nonzero real integration test suite.
-- Detekt.
-- Room, WorkManager, provider streaming, GitHub/MCP and local-model test coverage.
+### Instrumentation scope limitation
 
-Detekt is not configured. Its official compatibility table lists Detekt 2.0.0-alpha.0 built with Gradle 8.13 / Kotlin 2.2.10 / AGP 8.13.0 / JDK 21, while the current project uses Gradle 8.13 / Kotlin 2.2.21 / AGP 8.11.1 / JDK 17. Later alpha releases require newer Gradle/Kotlin/AGP. No exact tested toolchain match has been established; do not claim Detekt is active. See the official [Detekt compatibility table](https://detekt.dev/docs/introduction/compatibility/).
+The currently implemented instrumentation suite contains `AppLaunchTest` and `ComposeUiTest` coverage (three test methods total). It does **not** yet contain the full requested suite for Room, migrations, WorkManager, DataStore, Keystore, permissions, process-death recovery, offline queueing, provider switching or local models. Those test classes must be added alongside their real implementations; passing the existing three tests does not imply those subsystems exist.
+
+The 13 integration tests exercise the currently implemented provider HTTP transport. Streaming cancellation/partial SSE, GitHub API errors, MCP errors and tool-permission denial are not covered because those features are not implemented.
 
 ## Completed batches
 
-### PR #7 — CI build verification and progress records
-- Base SHA: `53755807a1d6cf116d02a905aad6e20842f6f066`.
-- PR #7 head SHA: `256b699504c17caa564a99d0ca2e5e4167ead609`.
-- Exact-head CI run: `52941808001`, SUCCESS.
-- Squash merge SHA: `0e1d7d4698dad5844e09370803e1eac0a616e4d0`.
-- Files changed: `.github/workflows/android-ci.yml`, `PROGRESS.md`, `README.md`, `docs/IMPLEMENTATION_STATUS.md`.
-- Added static/build commands, debug/release unit test variants with XML count enforcement, APK assembly/package/signature checks and artifact upload.
-- API 26/34/36 each freshly executed 3 instrumentation tests; total 9 passed, 0 failed, 0 skipped.
-- Debug unit tests: 4/4 XML cases, task cached. Release unit tests: 4/4 XML cases, fresh.
-- APK artifact uploaded; release APK unsigned by design.
-- No new product feature points awarded.
+### PR #10 — OpenAI-compatible provider transport and CI gates
 
-### PR #6 — Compose instrumentation and emulator gate
-- PR-head SHA: `f31400e9ad5dfba69105cb39364419781f513732`.
-- Exact-head CI run: `52940410223`, SUCCESS.
-- Squash merge SHA: `53755807a1d6cf116d02a905aad6e20842f6f066`.
-- Added `AppLaunchTest` and `ComposeUiTest`; three test methods total.
-- API 26/34/36 each freshly executed 3 tests; total 9 passed, 0 failed, 0 skipped.
-- Main post-merge run `52941529053` passed all five jobs.
+- Source PR: [#10](https://github.com/MAINO1337/Maino-AI/pull/10).
+- PR head SHA: `dc166ca78c468accfcc2aedf8478031de6211657`.
+- Exact-head CI run: `52981146455`, SUCCESS.
+- Squash merge SHA: `d55e00f1b9bc26cc1eb3f0d43cf2fa283156bcb8`.
+- Post-merge main CI: `52981910056`, SUCCESS on the exact merge SHA.
+- Added an OpenAI-compatible non-streaming chat-completions transport and 13 MockWebServer integration tests.
+- Added the dedicated `integration-tests` job and enabled Detekt in the static-analysis gate.
+- Both exact-head and post-merge main runs passed 17 debug unit tests, 17 release unit tests, 13 integration tests, and 3 instrumentation tests on each API 26/34/36 emulator.
+- APK package IDs and debug signature verified; release artifact remains unsigned.
+- Product score unchanged: the transport is not yet integrated into a complete hybrid provider subsystem.
+
+### PR #8 — original provider implementation branch
+
+- PR #8 accumulated 21 commits and was closed **without merging** to respect the explicit 20-commit merge limit.
+- Its fully tested source tree was consolidated into the one-commit PR #10 snapshot; no shared history was rewritten.
+- Earlier exact-head run `52980257673` passed on SHA `f1ca5b050bfcd48a3eaa0e4bf7eabce02d8fd849`.
+- PR #10 then received its own full exact-head CI run, followed by the full post-merge main run.
 
 ## Open PRs and current blockers
 
-- PR #8: [OpenAI-compatible remote provider transport](https://github.com/MAINO1337/Maino-AI/pull/8), draft, 6 commits, head `29c711191b217cdaabdbb3f7009f38ea994366d3`.
-- PR #8 CI run `52942519911`: static-analysis failed due KtLint formatting violations in `OpenAiCompatibleProviderIntegrationTest.kt`; unit-tests failed compilation because `okhttp.mockwebserver.SocketPolicy` is an unresolved package reference (correct package is `okhttp3.mockwebserver.SocketPolicy`). Emulator jobs were still running at this checkpoint. Do not merge or award points.
-- PR #8 transport code has no streaming/SSE, credential persistence or UI. Its tests cover only the implemented HTTP request/response transport; GitHub/MCP integration scenarios are not claimed.
-- Post-merge main run `52942772998` was still running at this checkpoint.
-- Integration-tests job remains absent until the real provider test source compiles and executes successfully.
-- No active jobs are to be cancelled or duplicated.
+- No open pull requests at this checkpoint.
+- No active or queued Actions runs were present in the latest main-run query; latest main run `52981910056` is complete and successful.
+- No outstanding CI failure is currently reported on main.
+- Main engineering blockers are feature gaps, not current CI failures: provider routing/streaming and secure persistence; Room/durable queue and WorkManager; local GGUF inference; autonomous agent; in-app GitHub/MCP.
+- SIWC remains optional and blocked until official Android-native callback compatibility is verified.
+- Physical-device validation and production signing remain outstanding.
 
 ## Three highest-priority next tasks
 
-1. Repair PR #8 KtLint and Kotlin compilation failures; wait for all current emulator jobs, then add a dedicated `integration-tests` job with nonzero XML counts and rerun the full matrix on the exact head SHA.
-2. Evaluate Detekt 2.x compatibility in an isolated toolchain test; enable only if a real Gradle/AGP/Kotlin/JDK CI build passes.
-3. Implement streaming, secure credential storage and provider configuration only after the transport PR passes; then proceed to Room-backed durable queue and WorkManager recovery.
+1. Complete the provider subsystem: wire the transport behind a provider interface and capability-aware routing, add a second independent adapter, secure credential persistence with Android Keystore, and implement/test streaming with cancellation and fallback.
+2. Implement Room-backed durable task execution with real migrations, dependency-aware queue semantics, WorkManager scheduling and process-death recovery; add the corresponding instrumentation tests.
+3. Implement local GGUF model discovery/validation and llama.cpp integration, then add model-load failure tests and real-device performance benchmarks when the HONOR device is accessible.
