@@ -158,6 +158,50 @@ class OpenAiCompatibleProviderIntegrationTest {
         assertFalse(error.message.contains("test-secret"))
     }
 
+
+    @Test
+    fun retriesRateLimitOnlyWhenRequestIsIdempotent() {
+        server.enqueue(MockResponse().setResponseCode(429).setBody("{}"))
+        server.enqueue(
+            MockResponse().setBody(
+                """{"choices":[{"message":{"role":"assistant","content":"After rate limit"}}]}""",
+            ),
+        )
+
+        val result =
+            provider(maxRetries = 1, retryDelayMillis = 0)
+                .complete(listOf(userMessage()), idempotencyKey = "rate-limit-request")
+
+        assertTrue(result is ProviderResult.Success)
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun classifiesConnectionFailure() {
+        server.enqueue(MockResponse().setSocketPolicy(okhttp.mockwebserver.SocketPolicy.DISCONNECT_AT_START))
+
+        val result = provider().complete(listOf(userMessage()))
+
+        assertEquals(ProviderFailureKind.NETWORK, (result as ProviderResult.Failure).error.kind)
+    }
+
+    @Test
+    fun rejectsMissingProviderConfigurationWithoutNetworkAccess() {
+        val invalid = OpenAiCompatibleProvider(
+            endpoint = server.url("/v1/"),
+            apiKey = "",
+            model = "test-model",
+        )
+
+        val result = invalid.complete(listOf(userMessage()))
+
+        assertEquals(
+            ProviderFailureKind.INVALID_CONFIGURATION,
+            (result as ProviderResult.Failure).error.kind,
+        )
+        assertEquals(0, server.requestCount)
+    }
+
     private fun provider(
         endpoint: okhttp3.HttpUrl = server.url("/v1/"),
         client: OkHttpClient = OkHttpClient.Builder().build(),
