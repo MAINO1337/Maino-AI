@@ -14,7 +14,9 @@ data class ProviderAvailability(
 )
 
 sealed interface ProviderDecision {
-    data class Use(val provider: AiProvider) : ProviderDecision
+    data class Use(
+        val provider: AiProvider,
+    ) : ProviderDecision
 
     data object Unavailable : ProviderDecision
 }

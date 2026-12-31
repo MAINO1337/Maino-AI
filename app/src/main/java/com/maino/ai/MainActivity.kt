@@ -42,34 +42,36 @@ private data class SystemStatus(
 @Composable
 @Suppress("ktlint:standard:function-naming")
 private fun MainoAiHome() {
-    val statuses = listOf(
-        SystemStatus(
-            "Cloud intelligence",
-            "Not connected",
-            "Official SIWC integration is awaiting Android callback verification.",
-        ),
-        SystemStatus(
-            "Offline intelligence",
-            "Runtime pending",
-            "Local GGUF engine will be added and benchmarked for this device.",
-        ),
-        SystemStatus(
-            "Autonomous agent",
-            "Not initialized",
-            "Persistent task queue and repository executor are not implemented.",
-        ),
-        SystemStatus(
-            "Build pipeline",
-            "CI verified",
-            "GitHub Actions runs unit tests and static analysis; APK packaging is deferred.",
-        ),
-    )
+    val statuses =
+        listOf(
+            SystemStatus(
+                "Cloud intelligence",
+                "Not connected",
+                "Official SIWC integration is awaiting Android callback verification.",
+            ),
+            SystemStatus(
+                "Offline intelligence",
+                "Runtime pending",
+                "Local GGUF engine will be added and benchmarked for this device.",
+            ),
+            SystemStatus(
+                "Autonomous agent",
+                "Not initialized",
+                "Persistent task queue and repository executor are not implemented.",
+            ),
+            SystemStatus(
+                "Build pipeline",
+                "CI verified",
+                "GitHub Actions runs unit tests and static analysis; APK packaging is deferred.",
+            ),
+        )
 
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(20.dp),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text("MAINO AI", style = MaterialTheme.typography.headlineMedium)
@@ -101,9 +103,10 @@ private fun MainoAiHome() {
 private fun StatusCard(status: SystemStatus) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        ),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            ),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(modifier = Modifier.fillMaxWidth()) {
