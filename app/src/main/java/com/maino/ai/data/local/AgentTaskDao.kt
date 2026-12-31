@@ -43,7 +43,10 @@ interface AgentTaskDao {
         WHERE id = :id AND status = 'PENDING' AND availableAtEpochMs <= :now
         """,
     )
-    suspend fun markRunning(id: String, now: Long): Int
+    suspend fun markRunning(
+        id: String,
+        now: Long,
+    ): Int
 
     @Transaction
     suspend fun claimNextReady(now: Long): AgentTaskEntity? {
@@ -67,7 +70,10 @@ interface AgentTaskDao {
         WHERE id = :id AND status = 'RUNNING'
         """,
     )
-    suspend fun markCompleted(id: String, now: Long): Int
+    suspend fun markCompleted(
+        id: String,
+        now: Long,
+    ): Int
 
     @Query(
         """
@@ -94,7 +100,11 @@ interface AgentTaskDao {
         WHERE id = :id AND status = 'RUNNING'
         """,
     )
-    suspend fun saveCheckpoint(id: String, checkpoint: String, now: Long): Int
+    suspend fun saveCheckpoint(
+        id: String,
+        checkpoint: String,
+        now: Long,
+    ): Int
 
     @Query(
         """
@@ -103,7 +113,10 @@ interface AgentTaskDao {
         WHERE id = :id AND status IN ('PENDING')
         """,
     )
-    suspend fun cancelPending(id: String, now: Long): Int
+    suspend fun cancelPending(
+        id: String,
+        now: Long,
+    ): Int
 
     @Query("SELECT COUNT(*) FROM agent_tasks")
     suspend fun count(): Int
