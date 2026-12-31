@@ -270,9 +270,13 @@ class OpenAiCompatibleProvider(
     ) = ProviderResult.Failure(ProviderFailure(kind, httpStatus, retryable, message, cause))
 
     private sealed interface RequestCreation {
-        data class Ready(val value: Request) : RequestCreation
+        data class Ready(
+            val value: Request,
+        ) : RequestCreation
 
-        data class Invalid(val failure: ProviderFailure) : RequestCreation
+        data class Invalid(
+            val failure: ProviderFailure,
+        ) : RequestCreation
     }
 
     companion object {
@@ -299,7 +303,8 @@ class OpenAiCompatibleProvider(
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
 
         fun defaultClient(): OkHttpClient =
-            OkHttpClient.Builder()
+            OkHttpClient
+                .Builder()
                 .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .writeTimeout(WRITE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
