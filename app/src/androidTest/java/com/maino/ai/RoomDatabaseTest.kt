@@ -28,7 +28,8 @@ class RoomDatabaseTest {
                 .inMemoryDatabaseBuilder(
                     InstrumentationRegistry.getInstrumentation().targetContext,
                     MainoDatabase::class.java,
-                ).allowMainThreadQueries()
+                )
+                .allowMainThreadQueries()
                 .build()
         repository = AgentTaskRepository(database.agentTaskDao())
     }
