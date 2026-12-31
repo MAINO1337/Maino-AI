@@ -1,5 +1,8 @@
 package com.maino.ai.data.remote
 
+import java.io.IOException
+import java.net.SocketTimeoutException
+import java.util.concurrent.TimeUnit
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
@@ -11,9 +14,6 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
-import java.io.IOException
-import java.net.SocketTimeoutException
-import java.util.concurrent.TimeUnit
 
 @Serializable
 data class ChatMessage(
@@ -146,19 +146,14 @@ class OpenAiCompatibleProvider(
                 .newBuilder()
                 .addPathSegments("chat/completions")
                 .build()
-        val request =
-            Request
-                .Builder()
-                .url(url)
-                .header("Authorization", "Bearer $apiKey")
-                .header("Accept", "application/json")
-                .apply {
-                    idempotencyKey?.takeIf(String::isNotBlank)?.let {
-                        header("Idempotency-Key", it)
-                    }
-                }
-                .post(requestBody)
-                .build()
+        val requestBuilder = Request.Builder()
+        requestBuilder.url(url)
+        requestBuilder.header("Authorization", "Bearer $apiKey")
+        requestBuilder.header("Accept", "application/json")
+        idempotencyKey?.takeIf(String::isNotBlank)?.let {
+            requestBuilder.header("Idempotency-Key", it)
+        }
+        val request = requestBuilder.post(requestBody).build()
         return RequestCreation.Ready(request)
     }
 
@@ -268,8 +263,9 @@ class OpenAiCompatibleProvider(
             interrupted
         }
 
-    private fun HttpUrl.isSecureForCredentials(): Boolean =
-        isHttps || host == LOCALHOST || host == IPV4_LOOPBACK || host == IPV6_LOOPBACK
+    private fun HttpUrl.isSecureForCredentials(): Boolean {
+        return isHttps || host == LOCALHOST || host == IPV4_LOOPBACK || host == IPV6_LOOPBACK
+    }
 
     private fun failure(
         kind: ProviderFailureKind,
