@@ -29,6 +29,7 @@ The repository uses JDK 17, a Gradle version catalog, and the committed Gradle W
 Run Kotlin formatting checks and unit tests with:
 
 ```sh
+./gradlew --no-daemon ktlintFormat
 ./gradlew --no-daemon ktlintCheck
 ```
 
