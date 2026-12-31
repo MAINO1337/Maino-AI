@@ -1,19 +1,19 @@
 # Maino AI — Verified Engineering Progress
 
-Last updated: 2026-12-31 (SAST, UTC+2)
+Last updated: 2026-12-31 11:40 SAST (UTC+2)
 
 ## Repository checkpoint
 
 - Repository: https://github.com/MAINO1337/Maino-AI
 - Primary branch: `main`
-- Latest verified product/source SHA: `f25e22dfc34f9ca1007dab1fee082dca4b8c4f00`.
-- Latest verified product/source SHA: `f25e22dfc34f9ca1007dab1fee082dca4b8c4f00` (PR #5 added the KtLint gate and made source formatting/device/CI-status copy corrections; no new AI product capability was completed).
-- Latest merged batch: PR #5, **KtLint static-analysis quality gate**, squash merge `f25e22dfc34f9ca1007dab1fee082dca4b8c4f00`.
-- Product score: **SCORE NOT ESTABLISHED**. No evidence-based scoring rubric has been committed; no percentages are claimed.
+- Latest fully verified PR-head SHA: `f31400e9ad5dfba69105cb39364419781f513732` (PR #6, run `52940410223`, all required first-batch jobs passed).
+- Latest merged main SHA: `53755807a1d6cf116d02a905aad6e20842f6f066` (PR #6 squash merge); post-merge main CI run `52941529053` was RUNNING at checkpoint time.
+- Latest merged batch: PR #6, **Compose instrumentation and API 26/34/36 emulator gate**.
+- Product score: **18/100 (18%)**. Foundation/build 10/10; provider policy 5/5; verification 3/3; all other categories 0. Verification points are earned from nine freshly executed passing instrumentation tests across three emulator API levels on the exact PR SHA.
 
 ## Latest verification evidence
 
-| Run | Branch / SHA | Workflow result | Executed job evidence |
+| Run | Branch / SHA | Workflow result | Executed job evidence |\n|---|---|---|---|\n| 52941529053 | main / `53755807a1d6cf116d02a905aad6e20842f6f066` | **RUNNING at checkpoint** | Post-merge verification after PR #6; 5 jobs (static-analysis, unit-tests, emulator API 26/34/36) |\n| 52940410223 | PR #6 / `f31400e9ad5dfba69105cb39364419781f513732` | **SUCCESS** | `AppLaunchTest` + `ComposeUiTest`: API 26 3/3, API 34 3/3, API 36 3/3; 0 failed, 0 skipped; static-analysis and unit-tests jobs passed |
 |---|---|---|---|
 | 52926701560 | main / `f0830ba52cfc336f7b9b7da9752e4ddb1e80ef80` | **SUCCESS** | Progress checkpoint commit CI; static analysis, unit tests and Wrapper checksum passed |
 | 52926425113 | main / `f25e22dfc34f9ca1007dab1fee082dca4b8c4f00` | **SUCCESS** | `static-analysis` (`ktlintCheck`) and `unit-tests` (`testDebugUnitTest`) passed; Wrapper checksum passed; zero artifacts |
@@ -57,13 +57,13 @@ Archived job-log retrieval returned HTTP 404 for the inspected historical failed
 - WorkManager execution/recovery: **NOT IMPLEMENTED**.
 - llama.cpp / GGUF runtime and actual inference: **NOT IMPLEMENTED**.
 - Agent planner, tool registry, controlled execution and in-app GitHub integration: **NOT IMPLEMENTED**.
-- Instrumentation/emulator validation: **NOT VERIFIED**.
+- Instrumentation/emulator validation: **VERIFIED in CI** on API 26, 34 and 36; three tests per API, nine total, all passed. Coverage is currently limited to existing Compose workspace and status cards.
 - HONOR GFY-LX2 Android 14 physical-device validation: **NOT TESTED**.
 - Release signing and release APK: **NOT IMPLEMENTED**.
 
 ## CI and Gradle policy
 
-- Development CI runs independent `static-analysis` (`./gradlew --no-daemon ktlintCheck`) and `unit-tests` (`./gradlew --no-daemon testDebugUnitTest`) jobs.
+- Development CI currently runs `static-analysis` (`ktlintCheck`), `unit-tests` (`testDebugUnitTest`) and `emulator-instrumentation` (API 26/34/36). Full mandatory static/unit/integration matrix expansion remains in progress; Detekt and integration test coverage are not yet configured.
 - KtLint Gradle plugin **15.0.1** with engine **1.5.0** is configured; `./gradlew --no-daemon ktlintFormat` is documented as the formatting command.
 - Gradle Wrapper is pinned to Gradle **8.13**, compatible with AGP 8.11.1.
 - Wrapper JAR SHA-256 is checked in CI against Gradle's published value: `81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f`.
@@ -158,3 +158,41 @@ Archived job-log retrieval returned HTTP 404 for the inspected historical failed
 3. Implement Room-backed durable task execution, recovery and migration tests.
 4. Implement Room-backed durable task execution and recovery.
 5. Integrate llama.cpp and benchmark real GGUF inference on the HONOR GFY-LX2.
+
+
+## Completed batch — Compose instrumentation and emulator verification gate
+
+- Base SHA: `ce80564fc75bfca9ee73a2354c35450755559980`.
+- PR #6: merged by squash after exact PR-head CI passed; 2 commits.
+- PR-head SHA: `f31400e9ad5dfba69105cb39364419781f513732`.
+- Merge SHA: `53755807a1d6cf116d02a905aad6e20842f6f066`.
+- Added `AppLaunchTest` and `ComposeUiTest` (3 actual instrumentation test methods).
+- Added required `emulator-instrumentation` matrix for API 26, 34 and 36; each fresh ephemeral emulator ran the complete `connectedDebugAndroidTest` task and uploaded XML reports/logcat.
+- PR-head CI run `52940410223`: **SUCCESS**. API 26: 3 executed / 3 passed / 0 failed / 0 skipped; API 34: 3/3/0/0; API 36: 3/3/0/0. Total: 9 executed, 9 passed, 0 failed, 0 skipped.
+- Static-analysis and unit-tests jobs passed in the same run; the unit test task was cached in this run and is not counted as a fresh execution.
+- Three artifacts: `instrumentation-api-26`, `instrumentation-api-34`, `instrumentation-api-36`; each contains instrumentation reports and emulator logcat.
+- First attempt `52940044382` failed before running Gradle tests because the emulator action split a multiline shell conditional; XML reported 0 tests on all APIs. Root cause removed in commit `f31400e9ad5dfba69105cb39364419781f513732`; successful retry is the evidence above.
+- Post-merge main run `52941529053` on merge SHA `53755807a1d6cf116d02a905aad6e20842f6f066` was RUNNING at this checkpoint. Do not claim post-merge verification until it completes.
+- No Room, WorkManager, remote provider, local GGUF, agent or physical-device tests are claimed.
+- No APK was assembled or published; no release readiness is claimed.
+
+## Current scoring evidence
+
+| Category | Earned | Evidence |
+|---|---:|---|
+| Foundation/build | 10/10 | Compose scaffold, checksum-pinned Wrapper, version catalog and KtLint gate verified in earlier CI |
+| Provider-selection policy | 5/5 | Policy plus four unit tests |
+| Remote providers/streaming | 0/20 | Not implemented |
+| Persistence/durable queue | 0/15 | Not implemented |
+| Background recovery | 0/10 | Not implemented |
+| Local inference | 0/20 | Not implemented |
+| Autonomous agent | 0/12 | Not implemented |
+| GitHub/MCP integrations | 0/5 | Not implemented in the Android app |
+| Verification | 3/3 | Fresh instrumentation execution on API 26/34/36; all nine tests passed |
+| **Total** | **18/100** | **18%** |
+
+## Next priorities
+
+1. Expand CI with the complete available static/build/unit matrix; select a Detekt version only after exact toolchain compatibility is established.
+2. Implement the first real remote provider transport and its MockWebServer integration suite before enabling an integration-tests gate; do not create empty or mislabeled tests.
+3. Implement Room-backed durable task queue and recovery, with migrations and process-death tests.
