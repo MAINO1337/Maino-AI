@@ -40,7 +40,7 @@ private data class SystemStatus(
 )
 
 @Composable
-@Suppress("ktlint:standard:function-naming")
+@Suppress("FunctionNaming", "ktlint:standard:function-naming")
 private fun MainoAiHome() {
     val statuses =
         listOf(
@@ -99,7 +99,7 @@ private fun MainoAiHome() {
 }
 
 @Composable
-@Suppress("ktlint:standard:function-naming")
+@Suppress("FunctionNaming", "ktlint:standard:function-naming")
 private fun StatusCard(status: SystemStatus) {
     Card(
         modifier = Modifier.fillMaxWidth(),
