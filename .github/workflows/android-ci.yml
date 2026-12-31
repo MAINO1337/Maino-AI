@@ -61,8 +61,7 @@ jobs:
       - name: Verify Gradle Wrapper JAR checksum
         run: echo "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
 
-      # APK packaging and publication are intentionally reserved for the
-      # release workflow after product, runtime, security and device gates pass.
+      # APK packaging is handled by the independent assemble-apk job.
       - name: Run unit tests
         run: ./gradlew --no-daemon testDebugUnitTest testReleaseUnitTest
 
@@ -242,9 +241,9 @@ jobs:
           RELEASE_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
           test -s "$DEBUG_APK"
           test -s "$RELEASE_APK"
-          test "$(apkanalyzer manifest application-id "$DEBUG_APK")" = "com.maino.ai.debug"
-          test "$(apkanalyzer manifest application-id "$RELEASE_APK")" = "com.maino.ai"
-          apksigner verify --verbose "$DEBUG_APK"
+          test "$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-id "$DEBUG_APK")" = "com.maino.ai.debug"
+          test "$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-id "$RELEASE_APK")" = "com.maino.ai"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$DEBUG_APK"
           echo "Debug APK signature verified. Release APK is unsigned by design; production signing is not configured."
 
       - name: Upload debug and release APKs
