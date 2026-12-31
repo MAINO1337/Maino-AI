@@ -23,10 +23,13 @@ class RoomDatabaseTest {
 
     @Before
     fun setUp() {
-        database = Room.inMemoryDatabaseBuilder(
-            InstrumentationRegistry.getInstrumentation().targetContext,
-            MainoDatabase::class.java,
-        ).allowMainThreadQueries().build()
+        database =
+            Room
+                .inMemoryDatabaseBuilder(
+                    InstrumentationRegistry.getInstrumentation().targetContext,
+                    MainoDatabase::class.java,
+                ).allowMainThreadQueries()
+                .build()
         repository = AgentTaskRepository(database.agentTaskDao())
     }
 
@@ -36,72 +39,96 @@ class RoomDatabaseTest {
     }
 
     @Test
-    fun persistsTaskAndSupportsLookup() = runBlocking {
-        val task = repository.enqueue(kind = "agent.plan", payload = """{"goal":"test"}""")
+    fun persistsTaskAndSupportsLookup() =
+        runBlocking {
+            val task =
+                repository.enqueue(
+                    kind = "agent.plan",
+                    payload = """{"goal":"test"}""",
+                )
 
-        val stored = repository.getTask(task.id)
+            val stored = repository.getTask(task.id)
 
-        assertNotNull(stored)
-        assertEquals(task.id, stored?.id)
-        assertEquals(AgentTaskStatus.PENDING.name, stored?.status)
-    }
-
-    @Test
-    fun dependencyWaitsUntilParentCompletes() = runBlocking {
-        val parent = repository.enqueue(kind = "agent.plan", payload = """{"step":1}""")
-        val child = repository.enqueue(
-            kind = "agent.execute",
-            payload = """{"step":2}""",
-            dependencyId = parent.id,
-        )
-
-        assertEquals(parent.id, repository.claimNextReady()?.id)
-        assertNull(repository.claimNextReady())
-
-        repository.complete(parent.id)
-
-        assertEquals(child.id, repository.claimNextReady()?.id)
-    }
-
-    @Test
-    fun claimedTaskCannotBeClaimedTwice() = runBlocking {
-        val task = repository.enqueue(kind = "agent.plan", payload = """{"goal":"once"}""")
-
-        assertEquals(task.id, repository.claimNextReady()?.id)
-        assertNull(repository.claimNextReady())
-    }
-
-    @Test
-    fun retryIsBoundedByMaximumAttempts() = runBlocking {
-        val task = repository.enqueue(
-            kind = "agent.plan",
-            payload = """{"goal":"retry"}""",
-            maxAttempts = 2,
-        )
-
-        repository.claimNextReady()
-        repository.recordFailure(task.id, "temporary", retryable = true, retryDelayMs = 0)
-        assertEquals(task.id, repository.claimNextReady()?.id)
-
-        repository.recordFailure(task.id, "still failing", retryable = true, retryDelayMs = 0)
-
-        assertEquals(AgentTaskStatus.FAILED.name, repository.getTask(task.id)?.status)
-    }
-
-    @Test
-    fun rejectsMissingDependencyAndOversizedPayload() = runBlocking {
-        val missingDependency = runCatching {
-            repository.enqueue(
-                kind = "agent.execute",
-                payload = """{"step":2}""",
-                dependencyId = "missing",
-            )
-        }
-        val oversizedPayload = runCatching {
-            repository.enqueue(kind = "agent.plan", payload = "x".repeat(1_000_001))
+            assertNotNull(stored)
+            assertEquals(task.id, stored?.id)
+            assertEquals(AgentTaskStatus.PENDING.name, stored?.status)
         }
 
-        assertTrue(missingDependency.isFailure)
-        assertTrue(oversizedPayload.isFailure)
-    }
+    @Test
+    fun dependencyWaitsUntilParentCompletes() =
+        runBlocking {
+            val parent =
+                repository.enqueue(
+                    kind = "agent.plan",
+                    payload = """{"step":1}""",
+                )
+            val child =
+                repository.enqueue(
+                    kind = "agent.execute",
+                    payload = """{"step":2}""",
+                    dependencyId = parent.id,
+                )
+
+            assertEquals(parent.id, repository.claimNextReady()?.id)
+            assertNull(repository.claimNextReady())
+
+            repository.complete(parent.id)
+
+            assertEquals(child.id, repository.claimNextReady()?.id)
+        }
+
+    @Test
+    fun claimedTaskCannotBeClaimedTwice() =
+        runBlocking {
+            val task =
+                repository.enqueue(
+                    kind = "agent.plan",
+                    payload = """{"goal":"once"}""",
+                )
+
+            assertEquals(task.id, repository.claimNextReady()?.id)
+            assertNull(repository.claimNextReady())
+        }
+
+    @Test
+    fun retryIsBoundedByMaximumAttempts() =
+        runBlocking {
+            val task =
+                repository.enqueue(
+                    kind = "agent.plan",
+                    payload = """{"goal":"retry"}""",
+                    maxAttempts = 2,
+                )
+
+            repository.claimNextReady()
+            repository.recordFailure(task.id, "temporary", retryable = true, retryDelayMs = 0)
+            assertEquals(task.id, repository.claimNextReady()?.id)
+
+            repository.recordFailure(task.id, "still failing", retryable = true, retryDelayMs = 0)
+
+            assertEquals(AgentTaskStatus.FAILED.name, repository.getTask(task.id)?.status)
+        }
+
+    @Test
+    fun rejectsMissingDependencyAndOversizedPayload() =
+        runBlocking {
+            val missingDependency =
+                runCatching {
+                    repository.enqueue(
+                        kind = "agent.execute",
+                        payload = """{"step":2}""",
+                        dependencyId = "missing",
+                    )
+                }
+            val oversizedPayload =
+                runCatching {
+                    repository.enqueue(
+                        kind = "agent.plan",
+                        payload = "x".repeat(1_000_001),
+                    )
+                }
+
+            assertTrue(missingDependency.isFailure)
+            assertTrue(oversizedPayload.isFailure)
+        }
 }
