@@ -40,15 +40,15 @@ class AgentTaskRepository(
         val now = clock()
         val task =
             AgentTaskEntity(
-            id = UUID.randomUUID().toString(),
-            kind = kind.trim(),
-            payload = payload,
-            priority = priority,
-            createdAtEpochMs = now,
-            updatedAtEpochMs = now,
-            maxAttempts = maxAttempts,
-            dependencyId = dependencyId,
-        )
+                id = UUID.randomUUID().toString(),
+                kind = kind.trim(),
+                payload = payload,
+                priority = priority,
+                createdAtEpochMs = now,
+                updatedAtEpochMs = now,
+                maxAttempts = maxAttempts,
+                dependencyId = dependencyId,
+            )
         dao.insert(task)
         return task
     }
