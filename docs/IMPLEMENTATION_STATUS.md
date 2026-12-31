@@ -1,12 +1,12 @@
 # Maino AI — Implementation Status
 
-Last inspected: 2026-12-30
+Last inspected: 2026-12-31 (SAST)
 
 ## Repository and verification
 
 - Repository: https://github.com/MAINO1337/Maino-AI
 - Default branch: `main`
-- Last verified main SHA: `3f272010285e8a98fa04b294933217b6c1819c41`
+- Latest verified PR-head SHA: `f31400e9ad5dfba69105cb39364419781f513732` (PR #6; run `52940410223` passed).\n- Latest merged main SHA: `53755807a1d6cf116d02a905aad6e20842f6f066`; post-merge CI run `52941529053` was still running at this checkpoint.
 - Main CI run `52715897023`: **SUCCESS** on that exact SHA.
 - Verified steps: JDK 17 setup, Android SDK setup, Gradle setup, `testDebugUnitTest`, `assembleDebug`, and debug artifact upload.
 - Historical failures on SHAs `1bef79b62bb36e9e2bdcd359f6e541dcaf19324a` and `bbc3b1b226a381d750f06a6c4349fc338139919f` were superseded by successful run `52712767920` and merged main run `52715897023`.
@@ -49,7 +49,7 @@ OpenAI's native mobile guide documents HTTPS Android App Link callbacks with a r
 
 ## Next engineering sequence
 
-1. Complete verification and merge the development CI packaging deferral.
+1. Complete the full static/unit/integration CI matrix; Detekt and integration tests remain blocked pending compatible tooling and a real provider transport.
 2. Add a Gradle Wrapper and version catalog with verified compatible versions.
 3. Implement provider interfaces, settings and attribution with executable tests.
 4. Implement durable Room-backed task execution and recovery.
