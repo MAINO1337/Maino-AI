@@ -21,11 +21,13 @@ abstract class MainoDatabase : RoomDatabase() {
 
         fun getInstance(context: Context): MainoDatabase =
             instance ?: synchronized(this) {
-                instance ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    MainoDatabase::class.java,
-                    DATABASE_NAME,
-                ).build().also { instance = it }
+                instance ?: Room
+                    .databaseBuilder(
+                        context.applicationContext,
+                        MainoDatabase::class.java,
+                        DATABASE_NAME,
+                    ).build()
+                    .also { instance = it }
             }
     }
 }
