@@ -43,7 +43,7 @@ Run the available build, static and test checks:
 ./gradlew --no-daemon connectedDebugAndroidTest
 ```
 
-GitHub Actions enforces nonzero XML test counts. The latest verified main SHA is `d55e00f1b9bc26cc1eb3f0d43cf2fa283156bcb8`; post-merge run `52981910056` passed all seven CI jobs:
+GitHub Actions enforces nonzero XML test counts. The latest verified main SHA is `f3730834fc01b5cb3db6c84fea0928e835a14e6d`; post-merge run `53003181826` passed all seven CI jobs:
 
 - Debug unit: 17/17; release unit: 17/17.
 - Integration: 13/13.

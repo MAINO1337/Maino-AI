@@ -1,16 +1,17 @@
 # Maino AI — Verified Engineering Progress
 
-Last updated: 2026-12-31 18:46 SAST (UTC+2; tool-verified)
+Last updated: 2026-12-31 19:11 SAST (UTC+2; tool-verified)
 
 ## Repository checkpoint
 
 - Repository: https://github.com/MAINO1337/Maino-AI
 - Primary branch: `main`
-- Latest merged and fully verified main SHA: `d55e00f1b9bc26cc1eb3f0d43cf2fa283156bcb8`.
-- PR #10 squash merge: `d55e00f1b9bc26cc1eb3f0d43cf2fa283156bcb8`; source PR head `dc166ca78c468accfcc2aedf8478031de6211657).
+- Latest merged and fully verified main SHA: `f3730834fc01b5cb3db6c84fea0928e835a14e6d` (documentation-only merge after application-code checkpoint `d55e00f1b9bc26cc1eb3f0d43cf2fa283156bcb8`).
+- PR #10 squash merge: `d55e00f1b9bc26cc1eb3f0d43cf2fa283156bcb8`; source PR head `dc166ca78c468accfcc2aedf8478031de6211657`.
 - PR #10 exact-head CI: run `52981146455`, SUCCESS.
-- Post-merge main CI: run `52981910056`, SUCCESS on the exact main SHA above.
-- No open pull requests at this checkpoint.
+- PR #11 documentation-only head: `3ae3a57f8ed01864f6af9d2d8cdb0b3a33ebbb9e`; exact-head CI run `53002638474`, SUCCESS.
+- Latest post-merge main CI: run `53003181826`, SUCCESS on exact main SHA `f3730834fc01b5cb3db6c84fea0928e835a14e6d`.
+- No open pull requests at the live checkpoint before this documentation refresh.
 - Product score: **18/100 (18%)**. Foundation/build 10/10; provider-selection policy 5/5; verification 3/3; remaining categories 0.
 
 ## Product score
@@ -39,10 +40,10 @@ No provider points are awarded for a partial transport implementation. This avoi
 - Conclusion: **SUCCESS**; all seven jobs passed.
 - Jobs: `static-analysis`, `unit-tests`, `integration-tests`, `emulator-instrumentation (API 26)`, `emulator-instrumentation (API 34)`, `emulator-instrumentation (API 36)`, `assemble-apk`.
 
-### Post-merge main
+### Latest post-merge main
 
-- Run: `52981910056`
-- SHA: `d55e00f1b9bc26cc1eb3f0d43cf2fa283156bcb8`
+- Run: `53003181826`
+- SHA: `f3730834fc01b5cb3db6c84fea0928e835a14e6d`
 - Conclusion: **SUCCESS**; all seven jobs passed on the merged main SHA.
 
 | Level | Command / job | Executed | Passed | Failed | Skipped | Report / evidence |
@@ -56,15 +57,15 @@ No provider points are awarded for a partial transport implementation. This avoi
 | Instrumentation API 36 | `connectedDebugAndroidTest` | 3 | 3 | 0 | 0 | Fresh emulator XML; artifact `instrumentation-api-36` |
 | APK | `assembleDebug assembleRelease` | N/A | PASS | 0 | 0 | `assemble-apk`; application IDs checked, debug signature verified, release unsigned |
 
-All unit counts above are from run `52981910056` on exact main SHA. No instrumentation or emulator results were reused from cache.
+All unit counts above are from run `53003181826` on exact main SHA. PR #11 changed documentation only; its exact-head run `53002638474` also passed. The latest main run executed the full seven-job workflow. No instrumentation or emulator results were reused from cache.
 
-### Main run artifacts (`52981910056`)
+### Latest main run artifacts (`53003181826`)
 
-- `maino-ai-apks`: `18337885065`
-- `integration-test-reports`: `18335244801`
-- `instrumentation-api-26`: `18337236677`
-- `instrumentation-api-34`: `18337710144`
-- `instrumentation-api-36`: `18336852396`
+- `maino-ai-apks`: `18344339817`
+- `integration-test-reports`: `18345239145`
+- `instrumentation-api-26`: `18346390380`
+- `instrumentation-api-34`: `18344214605`
+- `instrumentation-api-36`: `18345064703`
 
 The APK artifact contains a debug APK signed with the standard debug key and an unsigned release APK. This is CI packaging evidence only, not a production-signed release.
 
@@ -128,8 +129,8 @@ The 13 integration tests exercise the currently implemented provider HTTP transp
 ## Open PRs and current blockers
 
 - No open pull requests at this checkpoint.
-- No active or queued Actions runs were present in the latest main-run query; latest main run `52981910056` is complete and successful.
-- No outstanding CI failure is currently reported on main.
+- No active or queued Actions runs were present in the refreshed Actions listing; latest main run `53003181826` is complete and successful.
+- No outstanding CI failure is currently reported on main. Older failed attempts on superseded PR branches were resolved before merge; no failed current-main job requires a rerun.
 - Main engineering blockers are feature gaps, not current CI failures: provider routing/streaming and secure persistence; Room/durable queue and WorkManager; local GGUF inference; autonomous agent; in-app GitHub/MCP.
 - SIWC remains optional and blocked until official Android-native callback compatibility is verified.
 - Physical-device validation and production signing remain outstanding.
