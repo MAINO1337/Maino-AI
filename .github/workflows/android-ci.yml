@@ -110,11 +110,9 @@ jobs:
           profile: pixel_2
           emulator-boot-timeout: 600
           disable-animations: true
+          # Each matrix job creates a fresh ephemeral AVD; Gradle installs both APKs.
           script: |
             adb shell getprop ro.build.version.sdk
-            if adb shell pm list packages | grep -q '^package:com.maino.ai.debug$'; then
-              adb uninstall com.maino.ai.debug
-            fi
             ./gradlew --no-daemon connectedDebugAndroidTest
 
       - name: Capture instrumentation test counts from XML
