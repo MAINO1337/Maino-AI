@@ -82,7 +82,7 @@ class OpenAiCompatibleProvider(
 ) {
     init {
         require(maxRetries >= 0) { "maxRetries must not be negative" }
-        require(retryDelayMillis >= 0) { "retryDelayMillis must not be negative" }
+        require(retryDelayMillis in 0..2_000) { "retryDelayMillis must be between 0 and 2000 ms" }
     }
 
     fun complete(
