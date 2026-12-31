@@ -1,10 +1,5 @@
 package com.maino.ai.data.remote
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.SerializationException
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -14,6 +9,11 @@ import okhttp3.Response
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.util.concurrent.TimeUnit
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 @Serializable
 data class ChatMessage(
@@ -263,10 +263,7 @@ class OpenAiCompatibleProvider(
             interrupted
         }
 
-    private fun HttpUrl.isSecureForCredentials(): Boolean = isHttps ||
-        host == LOCALHOST ||
-        host == IPV4_LOOPBACK ||
-        host == IPV6_LOOPBACK
+    private fun HttpUrl.isSecureForCredentials(): Boolean = isHttps || host in LOOPBACK_HOSTS
 
     private fun failure(
         kind: ProviderFailureKind,
@@ -306,6 +303,7 @@ class OpenAiCompatibleProvider(
         private const val LOCALHOST = "localhost"
         private const val IPV4_LOOPBACK = "127.0.0.1"
         private const val IPV6_LOOPBACK = "::1"
+        private val LOOPBACK_HOSTS = setOf(LOCALHOST, IPV4_LOOPBACK, IPV6_LOOPBACK)
         private val HTTP_SERVER_ERROR_RANGE = HTTP_SERVER_ERROR_START..HTTP_SERVER_ERROR_END
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
 
