@@ -32,7 +32,9 @@ class OpenAiCompatibleProviderIntegrationTest {
     fun sendsAuthenticatedRequestAndParsesCompletion() {
         server.enqueue(
             MockResponse().setBody(
-                """{"id":"chat-1","model":"test-model","choices":[{"index":0,"message":{"role":"assistant","content":"Hello"},"finish_reason":"stop"}]}""",
+                """
+                {"id":"chat-1","model":"test-model","choices":[{"index":0,"message":{"role":"assistant","content":"Hello"},"finish_reason":"stop"}]}
+                """.trimIndent(),
             ),
         )
 
