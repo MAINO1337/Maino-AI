@@ -1,7 +1,7 @@
 package com.maino.ai.data.remote
 
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.SerialName
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -167,7 +167,8 @@ class OpenAiCompatibleProvider(
             if (!canRetry) return result
 
             attempt += FIRST_RETRY_ATTEMPT
-            val delay = retryDelayMillis * (BACKOFF_BASE shl (attempt - FIRST_RETRY_ATTEMPT).coerceAtMost(MAX_BACKOFF_EXPONENT))
+            val exponent = (attempt - FIRST_RETRY_ATTEMPT).coerceAtMost(MAX_BACKOFF_EXPONENT)
+            val delay = retryDelayMillis * (BACKOFF_BASE shl exponent)
             val boundedDelay = delay.coerceAtMost(MAX_RETRY_DELAY_MS)
             if (boundedDelay > MIN_RETRY_DELAY_MS) {
                 val interruption = waitBeforeRetry(boundedDelay)
