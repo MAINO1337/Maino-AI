@@ -57,7 +57,10 @@ class AgentTaskRepository(
         }
     }
 
-    suspend fun checkpoint(id: String, value: String) {
+    suspend fun checkpoint(
+        id: String,
+        value: String,
+    ) {
         require(value.length <= MAX_CHECKPOINT_LENGTH) { "Checkpoint exceeds the size limit." }
         check(dao.saveCheckpoint(id, value, clock()) == 1) {
             "Only a running task can be checkpointed."
