@@ -133,10 +133,9 @@ class OpenAiCompatibleProviderIntegrationTest {
                 .setBody("""{"choices":[{"message":{"role":"assistant","content":"Late"}}]}""")
                 .setBodyDelay(250, TimeUnit.MILLISECONDS),
         )
-        val timeoutClient =
-            OkHttpClient.Builder()
-                .readTimeout(50, TimeUnit.MILLISECONDS)
-                .build()
+        val timeoutClientBuilder = OkHttpClient.Builder()
+        timeoutClientBuilder.readTimeout(50, TimeUnit.MILLISECONDS)
+        val timeoutClient = timeoutClientBuilder.build()
 
         val result =
             provider(client = timeoutClient)
@@ -147,11 +146,9 @@ class OpenAiCompatibleProviderIntegrationTest {
 
     @Test
     fun rejectsCredentialTransmissionToNonTlsRemoteEndpoint() {
-        val remoteHttpEndpoint =
-            server.url("/v1/")
-                .newBuilder()
-                .host("example.com")
-                .build()
+        val remoteHttpEndpointBuilder = server.url("/v1/").newBuilder()
+        remoteHttpEndpointBuilder.host("example.com")
+        val remoteHttpEndpoint = remoteHttpEndpointBuilder.build()
 
         val result =
             provider(endpoint = remoteHttpEndpoint)
