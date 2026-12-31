@@ -2,7 +2,7 @@ package com.maino.ai.domain.ai
 
 enum class AiProvider {
     CHATGPT,
-    LOCAL
+    LOCAL,
 }
 
 data class ProviderAvailability(
@@ -10,11 +10,14 @@ data class ProviderAvailability(
     val networkAvailable: Boolean,
     val chatGptPlanUsageGranted: Boolean,
     val localModelReady: Boolean,
-    val localOnlyMode: Boolean = false
+    val localOnlyMode: Boolean = false,
 )
 
 sealed interface ProviderDecision {
-    data class Use(val provider: AiProvider) : ProviderDecision
+    data class Use(
+        val provider: AiProvider,
+    ) : ProviderDecision
+
     data object Unavailable : ProviderDecision
 }
 
@@ -34,8 +37,8 @@ object ProviderSelectionPolicy {
 
         val canUseChatGpt =
             state.chatGptEnabled &&
-            state.networkAvailable &&
-            state.chatGptPlanUsageGranted
+                state.networkAvailable &&
+                state.chatGptPlanUsageGranted
 
         return when {
             canUseChatGpt -> ProviderDecision.Use(AiProvider.CHATGPT)

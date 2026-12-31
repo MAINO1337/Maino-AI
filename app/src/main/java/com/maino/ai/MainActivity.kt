@@ -36,40 +36,59 @@ class MainActivity : ComponentActivity() {
 private data class SystemStatus(
     val label: String,
     val value: String,
-    val detail: String
+    val detail: String,
 )
 
 @Composable
+@Suppress("ktlint:standard:function-naming")
 private fun MainoAiHome() {
-    val statuses = listOf(
-        SystemStatus("Cloud intelligence", "Not connected", "Official SIWC integration is awaiting Android callback verification."),
-        SystemStatus("Offline intelligence", "Runtime pending", "Local GGUF engine will be added and benchmarked for this device."),
-        SystemStatus("Autonomous agent", "Not initialized", "Persistent task queue and repository executor are planned."),
-        SystemStatus("Build pipeline", "CI setup pending", "GitHub Actions will build and publish test APK artifacts.")
-    )
+    val statuses =
+        listOf(
+            SystemStatus(
+                "Cloud intelligence",
+                "Not connected",
+                "Official SIWC integration is awaiting Android callback verification.",
+            ),
+            SystemStatus(
+                "Offline intelligence",
+                "Runtime pending",
+                "Local GGUF engine will be added and benchmarked for this device.",
+            ),
+            SystemStatus(
+                "Autonomous agent",
+                "Not initialized",
+                "Persistent task queue and repository executor are not implemented.",
+            ),
+            SystemStatus(
+                "Build pipeline",
+                "CI verified",
+                "GitHub Actions runs unit tests and static analysis; APK packaging is deferred.",
+            ),
+        )
 
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text("MAINO AI", style = MaterialTheme.typography.headlineMedium)
             Text(
                 "Personal AI workspace",
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                "HONOR X5b · Android 14",
+                "HONOR GFY-LX2 · Android 14",
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(4.dp))
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 items(statuses) { status ->
                     StatusCard(status)
@@ -80,12 +99,14 @@ private fun MainoAiHome() {
 }
 
 @Composable
+@Suppress("ktlint:standard:function-naming")
 private fun StatusCard(status: SystemStatus) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        )
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            ),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(modifier = Modifier.fillMaxWidth()) {
@@ -97,7 +118,7 @@ private fun StatusCard(status: SystemStatus) {
             Text(
                 status.detail,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
