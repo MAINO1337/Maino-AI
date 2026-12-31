@@ -63,9 +63,13 @@ data class ProviderFailure(
 )
 
 sealed interface ProviderResult {
-    data class Success(val response: ChatCompletionResponse) : ProviderResult
+    data class Success(
+        val response: ChatCompletionResponse,
+    ) : ProviderResult
 
-    data class Failure(val error: ProviderFailure) : ProviderResult
+    data class Failure(
+        val error: ProviderFailure,
+    ) : ProviderResult
 }
 
 /**
@@ -125,7 +129,8 @@ class OpenAiCompatibleProvider(
     ): RequestCreation {
         val requestBody =
             try {
-                json.encodeToString(ChatCompletionRequest(model, messages))
+                json
+                    .encodeToString(ChatCompletionRequest(model, messages))
                     .toRequestBody(JSON_MEDIA_TYPE)
             } catch (serialization: SerializationException) {
                 return RequestCreation.Invalid(
@@ -136,9 +141,14 @@ class OpenAiCompatibleProvider(
                     ),
                 )
             }
-        val url = endpoint.newBuilder().addPathSegments("chat/completions").build()
+        val url =
+            endpoint
+                .newBuilder()
+                .addPathSegments("chat/completions")
+                .build()
         val request =
-            Request.Builder()
+            Request
+                .Builder()
                 .url(url)
                 .header("Authorization", "Bearer $apiKey")
                 .header("Accept", "application/json")
