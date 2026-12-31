@@ -13,8 +13,10 @@ Last updated: 2026-12-31 11:40 SAST (UTC+2)
 
 ## Latest verification evidence
 
-| Run | Branch / SHA | Workflow result | Executed job evidence |\n|---|---|---|---|\n| 52941529053 | main / `53755807a1d6cf116d02a905aad6e20842f6f066` | **RUNNING at checkpoint** | Post-merge verification after PR #6; 5 jobs (static-analysis, unit-tests, emulator API 26/34/36) |\n| 52940410223 | PR #6 / `f31400e9ad5dfba69105cb39364419781f513732` | **SUCCESS** | `AppLaunchTest` + `ComposeUiTest`: API 26 3/3, API 34 3/3, API 36 3/3; 0 failed, 0 skipped; static-analysis and unit-tests jobs passed |
+| Run | Branch / SHA | Workflow result | Executed job evidence |
 |---|---|---|---|
+| 52941529053 | main / `53755807a1d6cf116d02a905aad6e20842f6f066` | **RUNNING at checkpoint** | Post-merge verification after PR #6; 5 jobs (static-analysis, unit-tests, emulator API 26/34/36) |
+| 52940410223 | PR #6 / `f31400e9ad5dfba69105cb39364419781f513732` | **SUCCESS** | `AppLaunchTest` + `ComposeUiTest`: API 26 3/3, API 34 3/3, API 36 3/3; 0 failed, 0 skipped; static-analysis and unit-tests jobs passed |
 | 52926701560 | main / `f0830ba52cfc336f7b9b7da9752e4ddb1e80ef80` | **SUCCESS** | Progress checkpoint commit CI; static analysis, unit tests and Wrapper checksum passed |
 | 52926425113 | main / `f25e22dfc34f9ca1007dab1fee082dca4b8c4f00` | **SUCCESS** | `static-analysis` (`ktlintCheck`) and `unit-tests` (`testDebugUnitTest`) passed; Wrapper checksum passed; zero artifacts |
 | 52926190550 | PR #5 / `9b5c000865ad89df48f3887c6f2dd16f1b3efef4` | **SUCCESS** | Exact PR-head static analysis, Wrapper checksum and unit tests passed |
@@ -196,3 +198,9 @@ Archived job-log retrieval returned HTTP 404 for the inspected historical failed
 1. Expand CI with the complete available static/build/unit matrix; select a Detekt version only after exact toolchain compatibility is established.
 2. Implement the first real remote provider transport and its MockWebServer integration suite before enabling an integration-tests gate; do not create empty or mislabeled tests.
 3. Implement Room-backed durable task queue and recovery, with migrations and process-death tests.
+
+
+## Open work
+
+- PR #7: `quality/complete-ci-and-progress-checkpoint`, head `fe1bc08a83bc519ad92f5e1bccb3e34c926f978a`; CI verification pending. Changes expand static/build checks, debug/release unit-test count enforcement, APK artifact assembly and progress documentation.
+- Detekt and the integration-tests job remain deliberately unconfigured pending a compatible Detekt toolchain and a real remote-provider transport with meaningful MockWebServer tests.
