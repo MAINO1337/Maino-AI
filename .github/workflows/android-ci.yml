@@ -34,8 +34,8 @@ jobs:
       - name: Verify Gradle Wrapper JAR checksum
         run: echo "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
 
-      - name: Run Kotlin lint
-        run: ./gradlew --no-daemon ktlintCheck
+      - name: Run mandatory available static and build checks
+        run: ./gradlew --no-daemon ktlintCheck lintDebug assembleDebug assembleRelease
 
   unit-tests:
     runs-on: ubuntu-latest
@@ -61,10 +61,40 @@ jobs:
       - name: Verify Gradle Wrapper JAR checksum
         run: echo "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
 
-      # APK packaging and publication are intentionally reserved for the
-      # release workflow after product, runtime, security and device gates pass.
+      # APK packaging is handled by the independent assemble-apk job.
       - name: Run unit tests
-        run: ./gradlew --no-daemon testDebugUnitTest
+        run: ./gradlew --no-daemon testDebugUnitTest testReleaseUnitTest
+
+      - name: Verify unit test XML counts
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          import xml.etree.ElementTree as ET
+
+          roots = {
+              "debug": Path("app/build/test-results/testDebugUnitTest"),
+              "release": Path("app/build/test-results/testReleaseUnitTest"),
+          }
+          total = 0
+          for variant, root in roots.items():
+              reports = sorted(root.glob("TEST-*.xml")) if root.exists() else []
+              tests = failures = skipped = 0
+              for report in reports:
+                  suite = ET.parse(report).getroot()
+                  tests += int(suite.attrib.get("tests", "0"))
+                  failures += int(suite.attrib.get("failures", "0")) + int(suite.attrib.get("errors", "0"))
+                  skipped += int(suite.attrib.get("skipped", "0"))
+              passed = tests - failures - skipped
+              total += tests
+              print(f"{variant}: executed={tests}, passed={passed}, failed={failures}, skipped={skipped}")
+              if tests == 0 or failures > 0 or skipped > 0:
+                  sys.exit(1)
+          if total == 0:
+              sys.exit(1)
+          PY
+
 
   emulator-instrumentation:
     name: emulator-instrumentation (API ${{ matrix.api-level }})
@@ -174,4 +204,54 @@ jobs:
             app/build/reports/androidTests/connected/
             artifacts/
           if-no-files-found: warn
+          retention-days: 14
+
+  assemble-apk:
+    name: assemble-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-36 build-tools;36.0.0
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Verify Gradle Wrapper JAR checksum
+        run: echo "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
+
+      - name: Assemble debug and release APKs
+        run: ./gradlew --no-daemon assembleDebug assembleRelease
+
+      - name: Verify APK package metadata and debug signature
+        run: |
+          set -euo pipefail
+          DEBUG_APK="app/build/outputs/apk/debug/app-debug.apk"
+          RELEASE_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
+          test -s "$DEBUG_APK"
+          test -s "$RELEASE_APK"
+          test "$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-id "$DEBUG_APK")" = "com.maino.ai.debug"
+          test "$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-id "$RELEASE_APK")" = "com.maino.ai"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$DEBUG_APK"
+          echo "Debug APK signature verified. Release APK is unsigned by design; production signing is not configured."
+
+      - name: Upload debug and release APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: maino-ai-apks
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
           retention-days: 14
