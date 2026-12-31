@@ -20,7 +20,8 @@ Maino AI targets broad lawful subject coverage while respecting applicable law a
 | SIWC Android authorization | Blocked pending verified native callback contract |
 | Local llama.cpp / GGUF runtime | Not implemented |
 | Persistent task execution | Not implemented |
-| Android instrumentation | Implemented · 9 emulator test executions passed across API 26/34/36 |\n| HONOR GFY-LX2 physical-device validation | Not tested |
+| Android instrumentation | Implemented · 9 emulator test executions passed across API 26/34/36 |
+| HONOR GFY-LX2 physical-device validation | Not tested |
 
 ## Build and verification
 
