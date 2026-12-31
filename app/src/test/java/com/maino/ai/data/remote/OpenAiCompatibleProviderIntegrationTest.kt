@@ -30,11 +30,24 @@ class OpenAiCompatibleProviderIntegrationTest {
 
     @Test
     fun sendsAuthenticatedRequestAndParsesCompletion() {
-        server.enqueue(
-            MockResponse().setBody(
-                """{"id":"chat-1","model":"test-model","choices":[{"index":0,"message":{"role":"assistant","content":"Hello"},"finish_reason":"stop"}]}""",
-            ),
-        )
+        val responseBody =
+            """
+            {
+              "id": "chat-1",
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "message": {
+                    "role": "assistant",
+                    "content": "Hello"
+                  },
+                  "finish_reason": "stop"
+                }
+              ]
+            }
+            """.trimIndent()
+        server.enqueue(MockResponse().setBody(responseBody))
 
         val result = provider().complete(listOf(userMessage()))
 
