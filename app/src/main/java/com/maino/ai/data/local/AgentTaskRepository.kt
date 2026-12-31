@@ -1,7 +1,7 @@
 package com.maino.ai.data.local
 
-import java.util.UUID
 import kotlinx.coroutines.flow.Flow
+import java.util.UUID
 
 class AgentTaskRepository(
     private val dao: AgentTaskDao,
@@ -24,18 +24,22 @@ class AgentTaskRepository(
         require(maxAttempts in 1..MAX_ATTEMPTS_LIMIT) { "maxAttempts is outside the supported range." }
 
         if (dependencyId != null) {
-            val dependency = dao.getById(dependencyId)
-                ?: throw IllegalArgumentException("Dependency does not exist.")
-            require(
+            val dependency =
+                dao.getById(dependencyId)
+                    ?: throw IllegalArgumentException("Dependency does not exist.")
+            val dependencyIsUsable =
                 dependency.status !in setOf(
                     AgentTaskStatus.FAILED.name,
                     AgentTaskStatus.CANCELLED.name,
-                ),
-            ) { "A failed or cancelled task cannot be used as a dependency." }
+                )
+            require(dependencyIsUsable) {
+                "A failed or cancelled task cannot be used as a dependency."
+            }
         }
 
         val now = clock()
-        val task = AgentTaskEntity(
+        val task =
+            AgentTaskEntity(
             id = UUID.randomUUID().toString(),
             kind = kind.trim(),
             payload = payload,
