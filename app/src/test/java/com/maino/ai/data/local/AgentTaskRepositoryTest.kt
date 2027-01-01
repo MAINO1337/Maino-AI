@@ -93,8 +93,8 @@ class AgentTaskRepositoryTest {
             val task = tasks[id]
             if (
                 task == null ||
-                    task.status != AgentTaskStatus.PENDING.name ||
-                    task.availableAtEpochMs > now
+                task.status != AgentTaskStatus.PENDING.name ||
+                task.availableAtEpochMs > now
             ) {
                 return 0
             }
