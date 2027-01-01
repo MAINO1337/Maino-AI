@@ -127,6 +127,7 @@ class AgentTaskRepository(
         check(dao.cancelPending(id, clock()) == 1) {
             "Only a pending task can be cancelled."
         }
+        failDependents(id, "Dependency was cancelled.")
     }
 
     private companion object {
