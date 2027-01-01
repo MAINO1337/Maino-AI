@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.maino.ai.data.local.AgentTaskRepository
+import com.maino.ai.data.local.AgentTaskStatus
 import com.maino.ai.domain.agent.AgentTaskExecutionResult
 import com.maino.ai.domain.agent.AgentTaskProcessorRegistry
 import kotlinx.coroutines.CancellationException
@@ -33,15 +34,15 @@ class AgentTaskWorker(
             ) {
                 AgentTaskExecutionResult.Completed -> repository.complete(task.id)
                 is AgentTaskExecutionResult.RetryableFailure ->
-                    repository.recordFailure(
-                        id = task.id,
+                    recordFailureAndPropagate(
+                        taskId = task.id,
                         error = result.message,
                         retryable = true,
                         retryDelayMs = result.retryDelayMs,
                     )
                 is AgentTaskExecutionResult.PermanentFailure ->
-                    repository.recordFailure(
-                        id = task.id,
+                    recordFailureAndPropagate(
+                        taskId = task.id,
                         error = result.message,
                         retryable = false,
                     )
@@ -57,8 +58,8 @@ class AgentTaskWorker(
             } else {
                 val failureRecorded =
                     runCatching {
-                        repository.recordFailure(
-                            id = taskId,
+                        recordFailureAndPropagate(
+                            taskId = taskId,
                             error = failure.message ?: failure.javaClass.simpleName,
                             retryable = true,
                             retryDelayMs = AgentTaskExecutionResult.DEFAULT_RETRY_DELAY_MS,
@@ -71,6 +72,23 @@ class AgentTaskWorker(
                     Result.retry()
                 }
             }
+        }
+    }
+
+    private suspend fun recordFailureAndPropagate(
+        taskId: String,
+        error: String,
+        retryable: Boolean,
+        retryDelayMs: Long = 0L,
+    ) {
+        repository.recordFailure(
+            id = taskId,
+            error = error,
+            retryable = retryable,
+            retryDelayMs = retryDelayMs,
+        )
+        if (repository.getTask(taskId)?.status == AgentTaskStatus.FAILED.name) {
+            repository.failDependents(taskId, error)
         }
     }
 
