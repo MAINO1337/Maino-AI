@@ -113,22 +113,24 @@ class WorkManagerTest {
             val databaseName = "work-manager-recovery-${UUID.randomUUID()}.db"
             context.deleteDatabase(databaseName)
             val firstDatabase =
-                Room.databaseBuilder(
-                    context,
-                    MainoDatabase::class.java,
-                    databaseName,
-                ).build()
+                Room
+                    .databaseBuilder(
+                        context,
+                        MainoDatabase::class.java,
+                        databaseName,
+                    ).build()
             val firstRepository = AgentTaskRepository(firstDatabase.agentTaskDao()) { testClock.get() }
             val task = firstRepository.enqueue("test.work.recovery", "recovery payload")
             assertNotNull(firstRepository.claimNextReady())
             firstDatabase.close()
 
             val reopenedDatabase =
-                Room.databaseBuilder(
-                    context,
-                    MainoDatabase::class.java,
-                    databaseName,
-                ).build()
+                Room
+                    .databaseBuilder(
+                        context,
+                        MainoDatabase::class.java,
+                        databaseName,
+                    ).build()
             workerRepository = AgentTaskRepository(reopenedDatabase.agentTaskDao()) { testClock.get() }
             registry.register("test.work.recovery") { _, _ ->
                 AgentTaskExecutionResult.Completed
