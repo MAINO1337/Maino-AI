@@ -90,7 +90,6 @@ enum class PersonalityProfile(
     ;
 
     companion object {
-        fun fromId(id: String?): PersonalityProfile =
-            entries.firstOrNull { it.id == id } ?: NATURAL
+        fun fromId(id: String?): PersonalityProfile = entries.firstOrNull { it.id == id } ?: NATURAL
     }
 }
