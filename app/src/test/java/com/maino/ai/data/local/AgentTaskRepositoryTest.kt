@@ -74,10 +74,13 @@ class AgentTaskRepositoryTest {
         override suspend fun getNextReady(now: Long): AgentTaskEntity? =
             tasks.values
                 .filter { task ->
+                    val dependencyIsReady =
+                        task.dependencyId?.let { dependencyId ->
+                            tasks[dependencyId]?.status == AgentTaskStatus.COMPLETED.name
+                        } ?: true
                     task.status == AgentTaskStatus.PENDING.name &&
                         task.availableAtEpochMs <= now &&
-                        (task.dependencyId == null ||
-                            tasks[task.dependencyId]?.status == AgentTaskStatus.COMPLETED.name)
+                        dependencyIsReady
                 }.sortedWith(
                     compareByDescending<AgentTaskEntity> { it.priority }
                         .thenBy { it.createdAtEpochMs },
