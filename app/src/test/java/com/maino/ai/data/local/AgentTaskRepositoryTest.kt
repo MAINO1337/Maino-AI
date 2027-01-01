@@ -132,8 +132,8 @@ class AgentTaskRepositoryTest {
             error: String,
             now: Long,
         ): Int {
-            val task = tasks[id] ?: return 0
-            if (task.status != AgentTaskStatus.RUNNING.name) return 0
+            val task = tasks[id]
+            if (task == null || task.status != AgentTaskStatus.RUNNING.name) return 0
             tasks[id] =
                 task.copy(
                     status = nextStatus,
@@ -159,8 +159,8 @@ class AgentTaskRepositoryTest {
             id: String,
             now: Long,
         ): Int {
-            val task = tasks[id] ?: return 0
-            if (task.status != AgentTaskStatus.PENDING.name) return 0
+            val task = tasks[id]
+            if (task == null || task.status != AgentTaskStatus.PENDING.name) return 0
             tasks[id] = task.copy(status = AgentTaskStatus.CANCELLED.name, updatedAtEpochMs = now)
             return 1
         }
