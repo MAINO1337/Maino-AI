@@ -133,6 +133,19 @@ class RoomDatabaseTest {
         }
 
     @Test
+    fun cancellingParentMarksDependentTasksFailed() =
+        runBlocking {
+            val parent = repository.enqueue("agent.plan", "parent")
+            val child = repository.enqueue("agent.execute", "child", dependencyId = parent.id)
+
+            repository.cancel(parent.id)
+
+            assertEquals(AgentTaskStatus.CANCELLED.name, repository.getTask(parent.id)?.status)
+            assertEquals(AgentTaskStatus.FAILED.name, repository.getTask(child.id)?.status)
+            assertNull(repository.claimNextReady())
+        }
+
+    @Test
     fun permanentFailureMarksDependentTasksFailed() =
         runBlocking {
             val parent = repository.enqueue("agent.plan", "parent")
