@@ -11,12 +11,12 @@ plugins {
 kapt {
     correctErrorTypes = true
     arguments {
-        arg("room.schemaLocation", "$projectDir/schemas")
+        arg("room.schemaLocation", "$"+"{projectDir}/schemas")
     }
 }
 
 android {
-    sourceSets.getByName("androidTest").assets.srcDir("$projectDir/schemas")
+    sourceSets.getByName("androidTest").assets.srcDir("$"+"{projectDir}/schemas")
 }
 
 ktlint {
@@ -85,6 +85,8 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
     kapt(libs.androidx.room.compiler)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)

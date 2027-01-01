@@ -11,23 +11,47 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.maino.ai.data.local.PersonalityPreferencesRepository
+import com.maino.ai.data.local.mainoSettingsDataStore
+import com.maino.ai.domain.personality.PersonalityProfile
+import com.maino.ai.presentation.personality.PersonalityViewModel
+import com.maino.ai.presentation.personality.PersonalityViewModelFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
+            val repository =
+                remember {
+                    PersonalityPreferencesRepository(applicationContext.mainoSettingsDataStore)
+                }
+            val factory = remember(repository) { PersonalityViewModelFactory(repository) }
+            val personalityViewModel: PersonalityViewModel = viewModel(factory = factory)
+            val selectedPersonality by personalityViewModel.selectedPersonality.collectAsState()
+
             MaterialTheme {
-                MainoAiHome()
+                MainoAiHome(
+                    selectedPersonality = selectedPersonality,
+                    onPersonalitySelected = personalityViewModel::selectPersonality,
+                )
             }
         }
     }
@@ -41,7 +65,10 @@ private data class SystemStatus(
 
 @Composable
 @Suppress("FunctionNaming", "ktlint:standard:function-naming")
-private fun MainoAiHome() {
+private fun MainoAiHome(
+    selectedPersonality: PersonalityProfile,
+    onPersonalitySelected: (PersonalityProfile) -> Unit,
+) {
     val statuses =
         listOf(
             SystemStatus(
@@ -62,7 +89,7 @@ private fun MainoAiHome() {
             SystemStatus(
                 "Build pipeline",
                 "CI verified",
-                "GitHub Actions runs unit tests and static analysis; APK packaging is deferred.",
+                "APK files are CI verification artifacts only; no APK is released.",
             ),
         )
 
@@ -86,14 +113,62 @@ private fun MainoAiHome() {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(4.dp))
+            PersonalitySelector(
+                selectedPersonality = selectedPersonality,
+                onPersonalitySelected = onPersonalitySelected,
+            )
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth(),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
             ) {
                 items(statuses) { status ->
                     StatusCard(status)
                 }
             }
+        }
+    }
+}
+
+@Composable
+@Suppress("FunctionNaming", "ktlint:standard:function-naming")
+private fun PersonalitySelector(
+    selectedPersonality: PersonalityProfile,
+    onPersonalitySelected: (PersonalityProfile) -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            ),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text("Conversation personality", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Choose how Maino communicates. Maino remains transparent that it is an AI.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(PersonalityProfile.entries, key = { it.id }) { profile ->
+                    FilterChip(
+                        selected = profile == selectedPersonality,
+                        onClick = { onPersonalitySelected(profile) },
+                        label = { Text(profile.displayName) },
+                        modifier = Modifier.testTag("personality-" + profile.id),
+                    )
+                }
+            }
+            Text(
+                selectedPersonality.description,
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
 }

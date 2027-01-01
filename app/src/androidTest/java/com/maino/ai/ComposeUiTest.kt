@@ -1,8 +1,11 @@
 package com.maino.ai
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
@@ -35,6 +38,37 @@ class ComposeUiTest {
             "CI verified",
         ).forEach { state ->
             composeRule.onNodeWithText(state).performScrollTo().assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun userCanSelectAConversationPersonality() {
+        composeRule
+            .onNodeWithTag("personality-witty")
+            .performScrollTo()
+            .performClick()
+            .assertIsSelected()
+
+        composeRule.onNodeWithText("Quick-witted with restrained, situational humour.")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun allEightPersonalityChoicesAreAvailable() {
+        listOf(
+            "natural",
+            "friendly",
+            "direct",
+            "professional",
+            "analytical",
+            "witty",
+            "creative",
+            "technical",
+        ).forEach { profileId ->
+            composeRule
+                .onNodeWithTag("personality-" + profileId)
+                .performScrollTo()
+                .assertIsDisplayed()
         }
     }
 }
