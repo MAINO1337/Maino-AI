@@ -60,6 +60,27 @@ class AgentTaskRepositoryTest {
             assertNull(repository.claimNextReady())
         }
 
+    @Test
+    fun interruptedRunningTaskIsRecoveredAndReadyDelayIsCalculated() =
+        runBlocking {
+            var now = FIXED_TIME
+            val repository = AgentTaskRepository(InMemoryAgentTaskDao()) { now }
+            val task = repository.enqueue("agent.plan", "recover")
+
+            repository.claimNextReady()
+            assertEquals(AgentTaskStatus.RUNNING.name, repository.getTask(task.id)?.status)
+            assertEquals(1, repository.recoverInterruptedTasks())
+            assertEquals(AgentTaskStatus.PENDING.name, repository.getTask(task.id)?.status)
+            assertEquals(0L, repository.nextReadyDelayMs())
+
+            repository.claimNextReady()
+            repository.recordFailure(task.id, "retry", retryable = true, retryDelayMs = RETRY_DELAY_MS)
+            assertEquals(RETRY_DELAY_MS, repository.nextReadyDelayMs())
+
+            now += RETRY_DELAY_MS
+            assertEquals(0L, repository.nextReadyDelayMs())
+        }
+
     private class InMemoryAgentTaskDao : AgentTaskDao {
         private val tasks = linkedMapOf<String, AgentTaskEntity>()
 
