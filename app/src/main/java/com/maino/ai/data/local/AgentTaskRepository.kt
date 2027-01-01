@@ -1,7 +1,7 @@
 package com.maino.ai.data.local
 
-import kotlinx.coroutines.flow.Flow
 import java.util.UUID
+import kotlinx.coroutines.flow.Flow
 
 class AgentTaskRepository(
     private val dao: AgentTaskDao,
@@ -28,10 +28,8 @@ class AgentTaskRepository(
                 dao.getById(dependencyId)
                     ?: throw IllegalArgumentException("Dependency does not exist.")
             val dependencyIsUsable =
-                dependency.status !in setOf(
-                    AgentTaskStatus.FAILED.name,
-                    AgentTaskStatus.CANCELLED.name,
-                )
+                dependency.status != AgentTaskStatus.FAILED.name &&
+                    dependency.status != AgentTaskStatus.CANCELLED.name
             require(dependencyIsUsable) {
                 "A failed or cancelled task cannot be used as a dependency."
             }
