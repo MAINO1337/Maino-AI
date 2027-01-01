@@ -149,8 +149,8 @@ class AgentTaskRepositoryTest {
             checkpoint: String,
             now: Long,
         ): Int {
-            val task = tasks[id] ?: return 0
-            if (task.status != AgentTaskStatus.RUNNING.name) return 0
+            val task = tasks[id]
+            if (task == null || task.status != AgentTaskStatus.RUNNING.name) return 0
             tasks[id] = task.copy(checkpoint = checkpoint, updatedAtEpochMs = now)
             return 1
         }
