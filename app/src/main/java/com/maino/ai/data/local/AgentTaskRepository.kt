@@ -60,6 +60,27 @@ class AgentTaskRepository(
             (availableAt - clock()).coerceAtLeast(0L)
         }
 
+    suspend fun failDependents(
+        taskId: String,
+        reason: String,
+    ) {
+        require(reason.isNotBlank())
+        val pendingParents = ArrayDeque<String>()
+        val visited = mutableSetOf<String>()
+        pendingParents.addLast(taskId)
+        while (pendingParents.isNotEmpty()) {
+            val parentId = pendingParents.removeFirst()
+            if (!visited.add(parentId)) continue
+            val dependentIds = dao.getPendingDependentIds(parentId)
+            dao.failPendingDependents(
+                dependencyId = parentId,
+                error = "Dependency '$parentId' failed: $reason",
+                now = clock(),
+            )
+            pendingParents.addAll(dependentIds)
+        }
+    }
+
     suspend fun complete(id: String) {
         check(dao.markCompleted(id, clock()) == 1) {
             "Only a running task can be completed."
