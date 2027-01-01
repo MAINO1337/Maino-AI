@@ -167,6 +167,24 @@ class AgentTaskRepositoryTest {
             return 1
         }
 
+        override suspend fun recoverInterruptedTasks(now: Long): Int {
+            val runningTasks = tasks.values.filter { it.status == AgentTaskStatus.RUNNING.name }
+            runningTasks.forEach { task ->
+                tasks[task.id] = task.copy(status = AgentTaskStatus.PENDING.name, updatedAtEpochMs = now)
+            }
+            return runningTasks.size
+        }
+
+        override suspend fun getNextReadyAt(): Long? =
+            tasks.values
+                .filter { task ->
+                    task.status == AgentTaskStatus.PENDING.name &&
+                        (
+                            task.dependencyId == null ||
+                                tasks[task.dependencyId]?.status == AgentTaskStatus.COMPLETED.name
+                        )
+                }.minOfOrNull { it.availableAtEpochMs }
+
         override suspend fun count(): Int = tasks.size
     }
 
