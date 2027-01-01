@@ -3,6 +3,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
+        android:name=".MainoApplication"
         android:allowBackup="false"
         android:label="Maino AI"
         android:supportsRtl="true"
