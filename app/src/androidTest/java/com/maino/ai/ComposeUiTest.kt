@@ -49,7 +49,8 @@ class ComposeUiTest {
             .performClick()
             .assertIsSelected()
 
-        composeRule.onNodeWithText("Quick-witted with restrained, situational humour.")
+        composeRule
+            .onNodeWithText("Quick-witted with restrained, situational humour.")
             .assertIsDisplayed()
     }
 

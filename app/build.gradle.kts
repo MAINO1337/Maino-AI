@@ -11,12 +11,12 @@ plugins {
 kapt {
     correctErrorTypes = true
     arguments {
-        arg("room.schemaLocation", "$"+"{projectDir}/schemas")
+        arg("room.schemaLocation", "$projectDir/schemas")
     }
 }
 
 android {
-    sourceSets.getByName("androidTest").assets.srcDir("$"+"{projectDir}/schemas")
+    sourceSets.getByName("androidTest").assets.srcDir("$projectDir/schemas")
 }
 
 ktlint {
