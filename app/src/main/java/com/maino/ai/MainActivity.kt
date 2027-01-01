@@ -63,36 +63,36 @@ private data class SystemStatus(
     val detail: String,
 )
 
+private fun systemStatuses() =
+    listOf(
+        SystemStatus(
+            "Cloud intelligence",
+            "Not connected",
+            "Official SIWC integration is awaiting Android callback verification.",
+        ),
+        SystemStatus(
+            "Offline intelligence",
+            "Runtime pending",
+            "Local GGUF engine will be added and benchmarked for this device.",
+        ),
+        SystemStatus(
+            "Autonomous agent",
+            "Not initialized",
+            "Persistent task queue and repository executor are not implemented.",
+        ),
+        SystemStatus(
+            "Build pipeline",
+            "CI verified",
+            "APK files are CI verification artifacts only; no APK is released.",
+        ),
+    )
+
 @Composable
 @Suppress("FunctionNaming", "ktlint:standard:function-naming")
 private fun MainoAiHome(
     selectedPersonality: PersonalityProfile,
     onPersonalitySelected: (PersonalityProfile) -> Unit,
 ) {
-    val statuses =
-        listOf(
-            SystemStatus(
-                "Cloud intelligence",
-                "Not connected",
-                "Official SIWC integration is awaiting Android callback verification.",
-            ),
-            SystemStatus(
-                "Offline intelligence",
-                "Runtime pending",
-                "Local GGUF engine will be added and benchmarked for this device.",
-            ),
-            SystemStatus(
-                "Autonomous agent",
-                "Not initialized",
-                "Persistent task queue and repository executor are not implemented.",
-            ),
-            SystemStatus(
-                "Build pipeline",
-                "CI verified",
-                "APK files are CI verification artifacts only; no APK is released.",
-            ),
-        )
-
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier =
@@ -101,18 +101,7 @@ private fun MainoAiHome(
                     .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text("MAINO AI", style = MaterialTheme.typography.headlineMedium)
-            Text(
-                "Personal AI workspace",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                "HONOR GFY-LX2 · Android 14",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.height(4.dp))
+            WorkspaceHeader()
             PersonalitySelector(
                 selectedPersonality = selectedPersonality,
                 onPersonalitySelected = onPersonalitySelected,
@@ -124,11 +113,30 @@ private fun MainoAiHome(
                         .fillMaxWidth()
                         .weight(1f),
             ) {
-                items(statuses) { status ->
+                items(systemStatuses()) { status ->
                     StatusCard(status)
                 }
             }
         }
+    }
+}
+
+@Composable
+@Suppress("FunctionNaming", "ktlint:standard:function-naming")
+private fun WorkspaceHeader() {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("MAINO AI", style = MaterialTheme.typography.headlineMedium)
+        Text(
+            "Personal AI workspace",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            "HONOR GFY-LX2 · Android 14",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(4.dp))
     }
 }
 
