@@ -122,7 +122,7 @@ class WorkManagerTest {
                     ).build()
             val firstRepository = AgentTaskRepository(firstDatabase.agentTaskDao()) { testClock.get() }
             val task = firstRepository.enqueue("test.work.recovery", "recovery payload")
-            assertNotNull(firstRepository.claimNextReady())
+            assertEquals(task.id, firstRepository.claimNextReady()?.id)
             firstDatabase.close()
 
             val reopenedDatabase =
