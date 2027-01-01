@@ -11,6 +11,7 @@ import androidx.work.testing.WorkManagerTestInitHelper
 import com.maino.ai.data.local.AgentTaskRepository
 import com.maino.ai.data.local.AgentTaskStatus
 import com.maino.ai.data.local.MainoDatabase
+import com.maino.ai.data.work.AgentTaskQueueService
 import com.maino.ai.data.work.AgentTaskWorkScheduler
 import com.maino.ai.data.work.AgentTaskWorkerFactory
 import com.maino.ai.domain.agent.AgentTaskExecutionResult
@@ -36,12 +37,12 @@ class WorkManagerTest {
                 saveCheckpoint("saved:${task.payload}")
                 AgentTaskExecutionResult.Completed
             }
-            val task = repository.enqueue("test.work.enqueue", "payload")
-            val workId = scheduler.schedule()
+            val task =
+                AgentTaskQueueService(repository, scheduler).enqueue(
+                    kind = "test.work.enqueue",
+                    payload = "payload",
+                )
 
-            val workInfo = workManager.getWorkInfoById(workId).get()
-
-            assertEquals(WorkInfo.State.SUCCEEDED, workInfo?.state)
             assertEquals(AgentTaskStatus.COMPLETED.name, repository.getTask(task.id)?.status)
             assertEquals("saved:payload", repository.getTask(task.id)?.checkpoint)
         }
