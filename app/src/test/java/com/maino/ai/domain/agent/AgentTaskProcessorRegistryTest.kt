@@ -1,10 +1,10 @@
 package com.maino.ai.domain.agent
 
 import com.maino.ai.data.local.AgentTaskEntity
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlinx.coroutines.runBlocking
 
 class AgentTaskProcessorRegistryTest {
     @Test
@@ -14,7 +14,8 @@ class AgentTaskProcessorRegistryTest {
             val result = registry.execute(testTask("unknown")) {}
 
             assertTrue(result is AgentTaskExecutionResult.PermanentFailure)
-            assertTrue((result as AgentTaskExecutionResult.PermanentFailure).message.contains("No task handler"))
+            val failure = result as AgentTaskExecutionResult.PermanentFailure
+            assertTrue(failure.message.contains("No task handler"))
         }
 
     @Test
