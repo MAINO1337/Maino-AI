@@ -1,40 +1,59 @@
 # Maino AI
 
-Native Android AI assistant for the HONOR GFY-LX2, built around a **hybrid, swappable model architecture**:
+Native Android hybrid AI assistant for the HONOR GFY-LX2, built with Kotlin and Jetpack Compose.
 
-- **Remote:** interchangeable provider adapters, user-controlled priorities and capability-aware routing (target architecture; not yet fully wired).
-- **Optional:** official Sign in with ChatGPT (SIWC), only when account and integration eligibility are verified; it is not the exclusive provider.
-- **Offline:** local quantized GGUF inference using llama.cpp (planned; runtime not yet implemented).
+## Architecture direction
 
-Maino AI targets broad lawful subject coverage while respecting applicable law and provider terms. It does not claim unrestricted operation. Provider/model attribution and user-controlled provider selection are required.
+Maino AI is designed around interchangeable remote providers, optional verified ChatGPT SIWC integration, and offline local GGUF inference through llama.cpp. No single provider is intended to be mandatory. Provider/model attribution, user-controlled priorities, privacy and cost awareness remain architectural requirements.
 
-## Current implementation status
+The app currently contains the Android scaffold, provider-selection policy, an isolated OpenAI-compatible HTTP transport, and a Room-backed persistent task queue. It is not yet a complete hybrid assistant or autonomous agent.
+
+## Current verified implementation
 
 | Area | Status |
 |---|---|
-| Native Android / Jetpack Compose scaffold | Implemented |
-| Provider-selection policy | Implemented · four unit tests |
-| Compose instrumentation | CI-verified · 3 tests freshly executed on each API 26/34/36 emulator |
-| CI static/build | KtLint, Detekt, Android Lint, debug and release assembly |
-| CI unit tests | Debug and release variants; XML counts enforced |
-| CI integration tests | 13 MockWebServer provider-transport tests; fresh XML counts enforced |
-| CI emulator matrix | API 26, 34 and 36; XML counts and logcat artifacts |
-| CI APK artifacts | Debug APK + unsigned release APK; package IDs checked, debug signature verified |
-| OpenAI-compatible HTTP transport | Implemented and CI-verified; non-streaming only |
-| App-level provider routing/fallback | Not implemented |
-| Remote streaming/SSE | Not implemented |
-| Keystore-backed credential storage/UI | Not implemented; transport accepts a request-scoped key |
-| Room / durable task queue / WorkManager | Not implemented |
-| Local llama.cpp / GGUF runtime | Not implemented |
+| Native Android / Jetpack Compose | Implemented |
+| Gradle Wrapper, version catalog, KtLint, Detekt and Android Lint | CI-verified |
+| Provider-selection policy | Implemented and unit-tested |
+| OpenAI-compatible HTTP transport | Implemented; non-streaming only |
+| Provider HTTP integration tests | 13/13 CI-verified |
+| Room task entity, DAO, database and repository | Implemented and CI-verified |
+| Dependency-aware queue, priority, atomic claim, retry, checkpoints, cancellation | Implemented and CI-verified |
+| File-backed Room persistence / reopen | Instrumentation-tested |
+| Room schema v1 / MigrationTestHelper data preservation | Instrumentation-tested; no earlier schema version exists to migrate |
+| WorkManager / process-death recovery | Not implemented |
+| Provider routing, streaming and fallback | Not implemented |
+| Keystore-backed credential persistence / provider settings UI | Not implemented |
+| Local llama.cpp / GGUF inference | Not implemented |
 | Autonomous agent / GitHub / MCP in-app tools | Not implemented |
 | HONOR GFY-LX2 physical-device validation | Not tested |
 | Production signing | Not configured |
 
+## Latest verified checkpoint
+
+- Main SHA: `689a89fcc56d916425d728ab4bab90cc5e2f6951`
+- PR #22 merged Room persistence foundation.
+- Post-merge main CI: run `53208034973`, SUCCESS on the exact main SHA.
+- All seven required jobs passed.
+
+| Test level | Executed | Passed | Failed | Skipped |
+|---|---:|---:|---:|---:|
+| Debug unit | 20 | 20 | 0 | 0 |
+| Release unit | 20 | 20 | 0 | 0 |
+| Integration | 13 | 13 | 0 | 0 |
+| Instrumentation API 26 | 10 | 10 | 0 | 0 |
+| Instrumentation API 34 | 10 | 10 | 0 | 0 |
+| Instrumentation API 36 | 10 | 10 | 0 | 0 |
+
+Static analysis passed: KtLint, Detekt, Android Lint, debug assembly and release assembly. APK package IDs were verified and the debug APK signature was verified. The release APK is unsigned.
+
+The instrumentation suite currently contains `AppLaunchTest`, `ComposeUiTest`, `RoomDatabaseTest` and `RoomMigrationTest`. WorkManager, DataStore, Keystore, permissions, process-death, offline, provider-switching and local-model tests remain to be added with their actual implementations.
+
+See [PROGRESS.md](PROGRESS.md) for the evidence-based score, test report/artifact IDs, implementation states and next tasks.
+
 ## Build and verification
 
-The repository uses JDK 17, a Gradle version catalog, and the committed Gradle Wrapper pinned to Gradle 8.13. The Wrapper verifies the official Gradle distribution SHA-256 before use.
-
-Run the available build, static and test checks:
+Use JDK 17 and the committed Gradle Wrapper:
 
 ```sh
 ./gradlew --no-daemon ktlintCheck detekt lintDebug assembleDebug assembleRelease
@@ -43,22 +62,20 @@ Run the available build, static and test checks:
 ./gradlew --no-daemon connectedDebugAndroidTest
 ```
 
-GitHub Actions enforces nonzero XML test counts. The latest verified main SHA is `f3730834fc01b5cb3db6c84fea0928e835a14e6d`; post-merge run `53003181826` passed all seven CI jobs:
+GitHub Actions enforces nonzero XML test counts. Emulator instrumentation runs freshly on API 26, 34 and 36. Workflow concurrency uses `cancel-in-progress: false`.
 
-- Debug unit: 17/17; release unit: 17/17.
-- Integration: 13/13.
-- Instrumentation: API 26 3/3, API 34 3/3, API 36 3/3 (fresh emulator execution on each API).
-- Static analysis and build: KtLint, Detekt, Android Lint, debug/release assembly passed.
-- APK job: both package IDs verified; debug signature verified; release APK unsigned.
+## Security and release limitations
 
-The current instrumentation suite covers application launch and the existing Compose workspace/status cards. It does not yet cover Room, WorkManager, provider switching, local models or agent execution. The integration suite covers the implemented provider HTTP transport; it does not claim streaming, GitHub/MCP or tool-permission coverage.
+- Never commit OAuth tokens, API keys, signing keys, model credentials or personal data.
+- The current provider transport accepts a request-scoped API key and does not persist it.
+- Remote endpoints require HTTPS; loopback cleartext is allowed only for tests/development. Redirects are disabled to prevent credential forwarding.
+- SIWC remains optional and blocked until official Android callback compatibility is verified.
+- Room currently uses schema version 1 with no destructive fallback. Future schema upgrades require explicit migrations and migration tests.
+- The debug APK uses the standard debug signing key. The release APK is unsigned. Neither artifact is a production release.
+- CI success does not prove compatibility on the physical HONOR GFY-LX2 Android 14 device.
 
-The CI APK job uploads a debug APK and an unsigned release APK. These artifacts are not production releases.
+## Next priorities
 
-The target phone is the HONOR GFY-LX2 running Android 14. CI success does not establish physical-device compatibility.
-
-## Security
-
-Never commit OAuth tokens, signing keys, model credentials or personal data. The current provider transport receives its API key per request and does not persist it. Before user-facing provider integration, credentials must be protected using Android Keystore-backed storage. Remote endpoints require HTTPS; the current transport permits cleartext only for loopback test/development endpoints and disables redirects to prevent credential forwarding. SIWC authentication must use a verified official OAuth/OIDC flow. Local inference must remain usable without network access.
-
-See [PROGRESS.md](PROGRESS.md) for the evidence-based score, run IDs, test counts, artifacts and release status.
+1. HIGH — WorkManager-backed queue execution, retry/constraints and process-death/reboot recovery.
+2. MEDIUM — Provider interfaces, capability-aware routing, streaming/cancellation, secure credentials and fallback.
+3. LOW — GGUF discovery/validation and llama.cpp local inference.
