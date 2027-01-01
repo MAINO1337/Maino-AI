@@ -108,6 +108,18 @@ class KnowledgeAdmissionPolicy(
             return
         }
 
+        validateHost(sourceUri, canonicalUri, prefix, reasons)
+        validateSourceKind(evidence.sourceKind, prefix, reasons)
+        validateEvidenceMetadata(evidence, prefix, reasons)
+        validateEvidenceTimestamps(evidence, nowEpochMs, prefix, reasons)
+    }
+
+    private fun validateHost(
+        sourceUri: URI,
+        canonicalUri: URI,
+        prefix: String,
+        reasons: MutableList<String>,
+    ) {
         val sourceHost = sourceUri.host.lowercase(Locale.ROOT)
         val canonicalHost = canonicalUri.host.lowercase(Locale.ROOT)
         if (sourceHost != canonicalHost) {
@@ -116,11 +128,25 @@ class KnowledgeAdmissionPolicy(
         if (sourceHost !in trustedHosts) {
             reasons += "$prefix host is not in the explicitly trusted-source registry."
         }
-        if (evidence.sourceKind == KnowledgeSourceKind.AI_GENERATED ||
-            evidence.sourceKind == KnowledgeSourceKind.UNKNOWN
+    }
+
+    private fun validateSourceKind(
+        sourceKind: KnowledgeSourceKind,
+        prefix: String,
+        reasons: MutableList<String>,
+    ) {
+        if (sourceKind == KnowledgeSourceKind.AI_GENERATED ||
+            sourceKind == KnowledgeSourceKind.UNKNOWN
         ) {
             reasons += "$prefix is not an acceptable independent source type."
         }
+    }
+
+    private fun validateEvidenceMetadata(
+        evidence: KnowledgeEvidence,
+        prefix: String,
+        reasons: MutableList<String>,
+    ) {
         if (evidence.title.isBlank() || evidence.publisher.isBlank()) {
             reasons += "$prefix is missing its title or publisher."
         }
@@ -130,6 +156,14 @@ class KnowledgeAdmissionPolicy(
         if (!SHA256_PATTERN.matches(evidence.contentSha256)) {
             reasons += "$prefix does not contain a valid SHA-256 content fingerprint."
         }
+    }
+
+    private fun validateEvidenceTimestamps(
+        evidence: KnowledgeEvidence,
+        nowEpochMs: Long,
+        prefix: String,
+        reasons: MutableList<String>,
+    ) {
         if (evidence.retrievedAtEpochMs <= 0 || evidence.retrievedAtEpochMs > nowEpochMs) {
             reasons += "$prefix has an invalid retrieval timestamp."
         }
