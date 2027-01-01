@@ -131,6 +131,7 @@ class RoomDatabaseTest {
             assertTrue(missingDependency.isFailure)
             assertTrue(oversizedPayload.isFailure)
         }
+
     @Test
     fun persistsTaskAcrossDatabaseReopen() =
         runBlocking {
@@ -139,11 +140,12 @@ class RoomDatabaseTest {
             context.deleteDatabase(databaseName)
 
             val firstDatabase =
-                Room.databaseBuilder(
-                    context,
-                    MainoDatabase::class.java,
-                    databaseName,
-                ).build()
+                Room
+                    .databaseBuilder(
+                        context,
+                        MainoDatabase::class.java,
+                        databaseName,
+                    ).build()
             val task =
                 AgentTaskRepository(firstDatabase.agentTaskDao()).enqueue(
                     kind = "agent.plan",
@@ -152,11 +154,12 @@ class RoomDatabaseTest {
             firstDatabase.close()
 
             val reopenedDatabase =
-                Room.databaseBuilder(
-                    context,
-                    MainoDatabase::class.java,
-                    databaseName,
-                ).build()
+                Room
+                    .databaseBuilder(
+                        context,
+                        MainoDatabase::class.java,
+                        databaseName,
+                    ).build()
             try {
                 val stored = AgentTaskRepository(reopenedDatabase.agentTaskDao()).getTask(task.id)
                 assertNotNull(stored)
@@ -167,5 +170,4 @@ class RoomDatabaseTest {
                 context.deleteDatabase(databaseName)
             }
         }
-
 }
