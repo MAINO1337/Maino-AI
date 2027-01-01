@@ -78,6 +78,19 @@ class AgentTaskRepositoryTest {
         }
 
     @Test
+    fun cancellingParentFailsPendingDependents() =
+        runBlocking {
+            val repository = AgentTaskRepository(InMemoryAgentTaskDao()) { FIXED_TIME }
+            val parent = repository.enqueue("agent.plan", "parent")
+            val child = repository.enqueue("agent.execute", "child", dependencyId = parent.id)
+
+            repository.cancel(parent.id)
+
+            assertEquals(AgentTaskStatus.CANCELLED.name, repository.getTask(parent.id)?.status)
+            assertEquals(AgentTaskStatus.FAILED.name, repository.getTask(child.id)?.status)
+        }
+
+    @Test
     fun interruptedRunningTaskIsRecoveredAndReadyDelayIsCalculated() =
         runBlocking {
             var now = FIXED_TIME
