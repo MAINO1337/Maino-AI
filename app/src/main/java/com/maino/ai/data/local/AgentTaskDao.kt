@@ -121,6 +121,22 @@ interface AgentTaskDao {
     @Query("UPDATE agent_tasks SET status = 'PENDING', updatedAtEpochMs = :now WHERE status = 'RUNNING'")
     suspend fun recoverInterruptedTasks(now: Long): Int
 
+    @Query("SELECT id FROM agent_tasks WHERE dependencyId = :dependencyId AND status = 'PENDING'")
+    suspend fun getPendingDependentIds(dependencyId: String): List<String>
+
+    @Query(
+        """
+        UPDATE agent_tasks
+        SET status = 'FAILED', updatedAtEpochMs = :now, lastError = :error
+        WHERE dependencyId = :dependencyId AND status = 'PENDING'
+        """,
+    )
+    suspend fun failPendingDependents(
+        dependencyId: String,
+        error: String,
+        now: Long,
+    ): Int
+
     @Query(
         """
         SELECT MIN(availableAtEpochMs) FROM agent_tasks
