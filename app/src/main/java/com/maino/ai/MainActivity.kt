@@ -56,13 +56,13 @@ private fun MainoAiHome() {
             ),
             SystemStatus(
                 "Autonomous agent",
-                "Not initialized",
-                "Persistent task queue and repository executor are not implemented.",
+                "Task execution foundation available",
+                "Room-backed tasks run through WorkManager when a matching handler is registered; autonomous planning is not implemented.",
             ),
             SystemStatus(
                 "Build pipeline",
                 "CI verified",
-                "GitHub Actions runs unit tests and static analysis; APK packaging is deferred.",
+                "GitHub Actions verifies static analysis, unit/integration tests, API 26/34/36 emulators and APK packaging.",
             ),
         )
 
