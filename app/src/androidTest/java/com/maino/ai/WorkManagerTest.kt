@@ -131,29 +131,32 @@ class WorkManagerTest {
                         MainoDatabase::class.java,
                         databaseName,
                     ).build()
-            workerRepository = AgentTaskRepository(reopenedDatabase.agentTaskDao()) { testClock.get() }
-            registry.register("test.work.recovery") { _, _ ->
-                AgentTaskExecutionResult.Completed
+            try {
+                workerRepository = AgentTaskRepository(reopenedDatabase.agentTaskDao()) { testClock.get() }
+                registry.register("test.work.recovery") { _, _ ->
+                    AgentTaskExecutionResult.Completed
+                }
+                val workId = scheduler.schedule(requiresNetwork = true)
+
+                assertEquals(
+                    WorkInfo.State.ENQUEUED,
+                    workManager.getWorkInfoById(workId).get()?.state,
+                )
+                testDriver.setAllConstraintsMet(workId)
+
+                assertEquals(
+                    WorkInfo.State.SUCCEEDED,
+                    workManager.getWorkInfoById(workId).get()?.state,
+                )
+                assertEquals(
+                    AgentTaskStatus.COMPLETED.name,
+                    workerRepository.getTask(task.id)?.status,
+                )
+            } finally {
+                reopenedDatabase.close()
+                workerRepository = repository
+                context.deleteDatabase(databaseName)
             }
-            val workId = scheduler.schedule(requiresNetwork = true)
-
-            assertEquals(
-                WorkInfo.State.ENQUEUED,
-                workManager.getWorkInfoById(workId).get()?.state,
-            )
-            testDriver.setAllConstraintsMet(workId)
-
-            assertEquals(
-                WorkInfo.State.SUCCEEDED,
-                workManager.getWorkInfoById(workId).get()?.state,
-            )
-            assertEquals(
-                AgentTaskStatus.COMPLETED.name,
-                workerRepository.getTask(task.id)?.status,
-            )
-            reopenedDatabase.close()
-            workerRepository = repository
-            context.deleteDatabase(databaseName)
         }
 
     @Test
