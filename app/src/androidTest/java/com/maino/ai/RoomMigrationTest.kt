@@ -49,8 +49,7 @@ class RoomMigrationTest {
                         context,
                         MainoDatabase::class.java,
                         databaseName,
-                    )
-                    .build()
+                    ).build()
             try {
                 val stored = currentDatabase.agentTaskDao().getById("schema-seed")
                 assertNotNull(stored)
