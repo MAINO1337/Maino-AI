@@ -140,12 +140,12 @@ class RoomDatabaseTest {
             context.deleteDatabase(databaseName)
 
             val firstDatabase =
-                Room.databaseBuilder(
+                Room
+                    .databaseBuilder(
                     context,
                     MainoDatabase::class.java,
                     databaseName,
-                )
-                    .build()
+                ).build()
             val task =
                 AgentTaskRepository(firstDatabase.agentTaskDao()).enqueue(
                     kind = "agent.plan",
@@ -154,12 +154,12 @@ class RoomDatabaseTest {
             firstDatabase.close()
 
             val reopenedDatabase =
-                Room.databaseBuilder(
+                Room
+                    .databaseBuilder(
                     context,
                     MainoDatabase::class.java,
                     databaseName,
-                )
-                    .build()
+                ).build()
             try {
                 val stored = AgentTaskRepository(reopenedDatabase.agentTaskDao()).getTask(task.id)
                 assertNotNull(stored)
