@@ -57,14 +57,19 @@ class AgentTaskWorker(
                 Result.retry()
             } else {
                 val failureRecorded =
-                    runCatching {
+                    try {
                         recordFailureAndPropagate(
                             taskId = taskId,
                             error = failure.message ?: failure.javaClass.simpleName,
                             retryable = true,
                             retryDelayMs = AgentTaskExecutionResult.DEFAULT_RETRY_DELAY_MS,
                         )
-                    }.isSuccess
+                        true
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        false
+                    }
                 if (failureRecorded) {
                     scheduleNextReadyTask()
                     Result.success()
