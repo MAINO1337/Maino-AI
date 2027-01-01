@@ -53,6 +53,13 @@ class AgentTaskRepository(
 
     suspend fun claimNextReady(): AgentTaskEntity? = dao.claimNextReady(clock())
 
+    suspend fun recoverInterruptedTasks(): Int = dao.recoverInterruptedTasks(clock())
+
+    suspend fun nextReadyDelayMs(): Long? =
+        dao.getNextReadyAt()?.let { availableAt ->
+            (availableAt - clock()).coerceAtLeast(0L)
+        }
+
     suspend fun complete(id: String) {
         check(dao.markCompleted(id, clock()) == 1) {
             "Only a running task can be completed."
