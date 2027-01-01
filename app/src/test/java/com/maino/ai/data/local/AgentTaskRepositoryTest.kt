@@ -60,6 +60,57 @@ class AgentTaskRepositoryTest {
             assertNull(repository.claimNextReady())
         }
 
+    @Test
+    fun permanentFailurePropagatesToAllPendingDependents() =
+        runBlocking {
+            val repository = AgentTaskRepository(InMemoryAgentTaskDao()) { FIXED_TIME }
+            val parent = repository.enqueue("agent.plan", "parent")
+            val child = repository.enqueue("agent.execute", "child", dependencyId = parent.id)
+            val grandchild = repository.enqueue("agent.execute", "grandchild", dependencyId = child.id)
+
+            assertEquals(parent.id, repository.claimNextReady()?.id)
+            repository.recordFailure(parent.id, "permanent", retryable = false)
+            repository.failDependents(parent.id, "permanent")
+
+            assertEquals(AgentTaskStatus.FAILED.name, repository.getTask(child.id)?.status)
+            assertEquals(AgentTaskStatus.FAILED.name, repository.getTask(grandchild.id)?.status)
+            assertNull(repository.claimNextReady())
+        }
+
+    @Test
+    fun cancellingParentFailsPendingDependents() =
+        runBlocking {
+            val repository = AgentTaskRepository(InMemoryAgentTaskDao()) { FIXED_TIME }
+            val parent = repository.enqueue("agent.plan", "parent")
+            val child = repository.enqueue("agent.execute", "child", dependencyId = parent.id)
+
+            repository.cancel(parent.id)
+
+            assertEquals(AgentTaskStatus.CANCELLED.name, repository.getTask(parent.id)?.status)
+            assertEquals(AgentTaskStatus.FAILED.name, repository.getTask(child.id)?.status)
+        }
+
+    @Test
+    fun interruptedRunningTaskIsRecoveredAndReadyDelayIsCalculated() =
+        runBlocking {
+            var now = FIXED_TIME
+            val repository = AgentTaskRepository(InMemoryAgentTaskDao()) { now }
+            val task = repository.enqueue("agent.plan", "recover")
+
+            repository.claimNextReady()
+            assertEquals(AgentTaskStatus.RUNNING.name, repository.getTask(task.id)?.status)
+            assertEquals(1, repository.recoverInterruptedTasks())
+            assertEquals(AgentTaskStatus.PENDING.name, repository.getTask(task.id)?.status)
+            assertEquals(0L, repository.nextReadyDelayMs())
+
+            repository.claimNextReady()
+            repository.recordFailure(task.id, "retry", retryable = true, retryDelayMs = RETRY_DELAY_MS)
+            assertEquals(RETRY_DELAY_MS, repository.nextReadyDelayMs())
+
+            now += RETRY_DELAY_MS
+            assertEquals(0L, repository.nextReadyDelayMs())
+        }
+
     private class InMemoryAgentTaskDao : AgentTaskDao {
         private val tasks = linkedMapOf<String, AgentTaskEntity>()
 
@@ -166,6 +217,48 @@ class AgentTaskRepositoryTest {
             tasks[id] = task.copy(status = AgentTaskStatus.CANCELLED.name, updatedAtEpochMs = now)
             return 1
         }
+
+        override suspend fun recoverInterruptedTasks(now: Long): Int {
+            val runningTasks = tasks.values.filter { it.status == AgentTaskStatus.RUNNING.name }
+            runningTasks.forEach { task ->
+                tasks[task.id] = task.copy(status = AgentTaskStatus.PENDING.name, updatedAtEpochMs = now)
+            }
+            return runningTasks.size
+        }
+
+        override suspend fun getPendingDependentIds(dependencyId: String): List<String> =
+            tasks.values
+                .filter {
+                    it.dependencyId == dependencyId && it.status == AgentTaskStatus.PENDING.name
+                }.map { it.id }
+
+        override suspend fun failPendingDependents(
+            dependencyId: String,
+            error: String,
+            now: Long,
+        ): Int {
+            val dependents = getPendingDependentIds(dependencyId)
+            dependents.forEach { id ->
+                val task = tasks.getValue(id)
+                tasks[id] =
+                    task.copy(
+                        status = AgentTaskStatus.FAILED.name,
+                        updatedAtEpochMs = now,
+                        lastError = error,
+                    )
+            }
+            return dependents.size
+        }
+
+        override suspend fun getNextReadyAt(): Long? =
+            tasks.values
+                .filter { task ->
+                    task.status == AgentTaskStatus.PENDING.name &&
+                        (
+                            task.dependencyId == null ||
+                                tasks[task.dependencyId]?.status == AgentTaskStatus.COMPLETED.name
+                        )
+                }.minOfOrNull { it.availableAtEpochMs }
 
         override suspend fun count(): Int = tasks.size
     }
