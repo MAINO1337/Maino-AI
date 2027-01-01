@@ -13,7 +13,6 @@ class AgentTaskQueueService(
         priority: Int = 0,
         dependencyId: String? = null,
         maxAttempts: Int = 3,
-        requiresNetwork: Boolean = false,
     ): AgentTaskEntity {
         val task =
             repository.enqueue(
@@ -23,7 +22,7 @@ class AgentTaskQueueService(
                 dependencyId = dependencyId,
                 maxAttempts = maxAttempts,
             )
-        scheduler.schedule(requiresNetwork = requiresNetwork)
+        scheduler.schedule()
         return task
     }
 
