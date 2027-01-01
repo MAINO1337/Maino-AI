@@ -76,12 +76,16 @@ class AgentTaskRepositoryTest {
                 .filter { task ->
                     task.status == AgentTaskStatus.PENDING.name &&
                         task.availableAtEpochMs <= now &&
-                        (task.dependencyId == null ||
-                            tasks[task.dependencyId]?.status == AgentTaskStatus.COMPLETED.name)
-                }.sortedWith(
+                        (
+                            task.dependencyId == null ||
+                                tasks[task.dependencyId]?.status == AgentTaskStatus.COMPLETED.name
+                        )
+                }
+                .sortedWith(
                     compareByDescending<AgentTaskEntity> { it.priority }
                         .thenBy { it.createdAtEpochMs },
-                ).firstOrNull()
+                )
+                .firstOrNull()
 
         override suspend fun markRunning(
             id: String,
