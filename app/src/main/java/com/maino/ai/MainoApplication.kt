@@ -29,5 +29,4 @@ class MainoApplication : Application(), Configuration.Provider {
                         },
                     ),
                 ).build()
-
 }
