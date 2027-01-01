@@ -196,6 +196,30 @@ class AgentTaskRepositoryTest {
             return runningTasks.size
         }
 
+        override suspend fun getPendingDependentIds(dependencyId: String): List<String> =
+            tasks.values
+                .filter {
+                    it.dependencyId == dependencyId && it.status == AgentTaskStatus.PENDING.name
+                }.map { it.id }
+
+        override suspend fun failPendingDependents(
+            dependencyId: String,
+            error: String,
+            now: Long,
+        ): Int {
+            val dependents = getPendingDependentIds(dependencyId)
+            dependents.forEach { id ->
+                val task = tasks.getValue(id)
+                tasks[id] =
+                    task.copy(
+                        status = AgentTaskStatus.FAILED.name,
+                        updatedAtEpochMs = now,
+                        lastError = error,
+                    )
+            }
+            return dependents.size
+        }
+
         override suspend fun getNextReadyAt(): Long? =
             tasks.values
                 .filter { task ->
