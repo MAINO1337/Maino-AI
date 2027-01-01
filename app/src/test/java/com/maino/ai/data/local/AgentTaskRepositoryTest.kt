@@ -87,8 +87,10 @@ class AgentTaskRepositoryTest {
             id: String,
             now: Long,
         ): Int {
-            val task = tasks[id] ?: return 0
-            if (task.status != AgentTaskStatus.PENDING.name || task.availableAtEpochMs > now) return 0
+            val task = tasks[id]
+            if (task == null || task.status != AgentTaskStatus.PENDING.name || task.availableAtEpochMs > now) {
+                return 0
+            }
             tasks[id] =
                 task.copy(
                     status = AgentTaskStatus.RUNNING.name,
@@ -115,8 +117,10 @@ class AgentTaskRepositoryTest {
             id: String,
             now: Long,
         ): Int {
-            val task = tasks[id] ?: return 0
-            if (task.status != AgentTaskStatus.RUNNING.name) return 0
+            val task = tasks[id]
+            if (task == null || task.status != AgentTaskStatus.RUNNING.name) {
+                return 0
+            }
             tasks[id] = task.copy(status = AgentTaskStatus.COMPLETED.name, updatedAtEpochMs = now, lastError = null)
             return 1
         }
