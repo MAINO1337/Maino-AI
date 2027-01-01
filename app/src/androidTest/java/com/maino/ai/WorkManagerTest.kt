@@ -5,7 +5,6 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.work.Configuration
-import androidx.work.NetworkType
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.testing.WorkManagerTestInitHelper
@@ -16,9 +15,10 @@ import com.maino.ai.data.work.AgentTaskWorkScheduler
 import com.maino.ai.data.work.AgentTaskWorkerFactory
 import com.maino.ai.domain.agent.AgentTaskExecutionResult
 import com.maino.ai.domain.agent.AgentTaskProcessorRegistry
+import kotlinx.coroutines.runBlocking
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
-import kotlinx.coroutines.runBlocking
+import java.util.concurrent.atomic.AtomicLong
 import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -74,6 +74,7 @@ class WorkManagerTest {
                     .firstOrNull { it.id != firstWorkId && it.state == WorkInfo.State.ENQUEUED }
             assertNotNull(delayedWork)
 
+            testClock.addAndGet(60_000L)
             testDriver.setInitialDelayMet(delayedWork!!.id)
 
             assertEquals(
@@ -117,7 +118,7 @@ class WorkManagerTest {
                     MainoDatabase::class.java,
                     databaseName,
                 ).build()
-            val firstRepository = AgentTaskRepository(firstDatabase.agentTaskDao())
+            val firstRepository = AgentTaskRepository(firstDatabase.agentTaskDao()) { testClock.get() }
             val task = firstRepository.enqueue("test.work.recovery", "recovery payload")
             assertNotNull(firstRepository.claimNextReady())
             firstDatabase.close()
@@ -128,7 +129,7 @@ class WorkManagerTest {
                     MainoDatabase::class.java,
                     databaseName,
                 ).build()
-            workerRepository = AgentTaskRepository(reopenedDatabase.agentTaskDao())
+            workerRepository = AgentTaskRepository(reopenedDatabase.agentTaskDao()) { testClock.get() }
             registry.register("test.work.recovery") { _, _ ->
                 AgentTaskExecutionResult.Completed
             }
@@ -200,6 +201,7 @@ class WorkManagerTest {
         private lateinit var workManager: WorkManager
         private lateinit var scheduler: AgentTaskWorkScheduler
         private lateinit var testDriver: androidx.work.testing.TestDriver
+        private val testClock = AtomicLong(System.currentTimeMillis())
 
         @BeforeClass
         @JvmStatic
@@ -210,7 +212,7 @@ class WorkManagerTest {
                     .inMemoryDatabaseBuilder(context, MainoDatabase::class.java)
                     .allowMainThreadQueries()
                     .build()
-            repository = AgentTaskRepository(database.agentTaskDao())
+            repository = AgentTaskRepository(database.agentTaskDao()) { testClock.get() }
             workerRepository = repository
             registry = AgentTaskProcessorRegistry()
             val workerFactory =
